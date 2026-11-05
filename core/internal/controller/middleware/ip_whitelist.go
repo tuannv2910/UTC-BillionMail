@@ -40,7 +40,10 @@ func isExcludedPath(path string) bool {
 	// Prefix match (static resources, acme challenge, etc.)
 	if strings.HasPrefix(path, "/.well-known/acme-challenge") ||
 		strings.HasPrefix(path, "/pmta/") ||
-		strings.HasPrefix(path, "/roundcube") {
+		strings.HasPrefix(path, "/roundcube") ||
+		// Mailbox self-service is used by mailbox owners from anywhere.
+		path == "/portal" ||
+		strings.HasPrefix(path, "/api/portal/") {
 		g.Log().Debug(context.Background(), "[IP Whitelist 2] Excluded path: ", path, " allowed")
 		return true
 	}

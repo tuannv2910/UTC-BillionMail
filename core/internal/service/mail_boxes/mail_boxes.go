@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"github.com/GehirnInc/crypt/md5_crypt"
 	"github.com/gogf/gf/v2/database/gdb"
@@ -46,7 +47,7 @@ func Add(ctx context.Context, mailbox *v1.Mailbox) (err error) {
 	_, err = g.DB().Model("mailbox").Ctx(ctx).Insert(mailbox)
 	if err != nil {
 		if strings.Contains(err.Error(), "duplicate") || strings.Contains(err.Error(), "unique") {
-			return fmt.Errorf("mailbox %s already exists", mailbox.Username)
+			return errors.New(public.LangCtx(ctx, "Mailbox {} already exists", mailbox.Username))
 		}
 		return err
 	}
@@ -447,7 +448,7 @@ func AddImport(ctx context.Context, mailbox *v1.Mailbox) (err error) {
 	// InsertIgnore silently skips duplicates; report them instead of counting
 	// them as imported.
 	if affected, aErr := result.RowsAffected(); aErr == nil && affected == 0 {
-		return fmt.Errorf("mailbox %s already exists", mailbox.Username)
+		return errors.New(public.LangCtx(ctx, "Mailbox {} already exists", mailbox.Username))
 	}
 
 	if e2 := ensureMaildirAndQuotaFile(ctx, mailbox); e2 != nil {

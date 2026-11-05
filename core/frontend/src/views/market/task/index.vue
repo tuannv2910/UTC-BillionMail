@@ -125,16 +125,36 @@ const columns = ref<DataTableColumns<Task>>([
 		width: '8%',
 		minWidth: 90,
 		render: row => {
-			if (row.task_process === 0 || row.task_process === 3)
+			// the template was deleted: the task cannot send until another one is chosen
+			if (row.task_process !== 2 && !row.template_name)
+				return (
+					<NTag size="small" bordered={false} type="error">
+						{t('market.task.status.templateMissing')}
+					</NTag>
+				)
+			if (row.task_process === 0)
 				return (
 					<NTag size="small" bordered={false} type="warning">
 						{t('market.task.status.pending')}
+					</NTag>
+				)
+			if (row.task_process === 3)
+				return (
+					<NTag size="small" bordered={false} type="warning">
+						{t('market.task.status.paused')}
 					</NTag>
 				)
 			if (row.task_process === 1)
 				return (
 					<NTag size="small" bordered={false} type="info">
 						{t('market.task.status.processing')}
+					</NTag>
+				)
+			// delivery results arrive from the mail log a little after the task completes
+			if (row.success_count + row.error_count < row.recipient_count)
+				return (
+					<NTag size="small" bordered={false} type="success">
+						{t('market.task.status.doneCollecting')}
 					</NTag>
 				)
 			return (

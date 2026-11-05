@@ -23,7 +23,7 @@ func (c *ControllerV1) Unsubscribe(ctx context.Context, req *v1.UnsubscribeReq) 
 	}
 
 	// Log the unsubscribe request
-	g.Log().Info(ctx, "Unsubscribe request received - Email: %s, Template: %d, Task: %d, Groups: %v",
+	g.Log().Infof(ctx, "Unsubscribe request received - Email: %s, Template: %d, Task: %d, Groups: %v",
 		claims.Email, claims.TemplateId, claims.TaskId, req.GroupId)
 
 	// Input validation
@@ -52,13 +52,13 @@ func (c *ControllerV1) Unsubscribe(ctx context.Context, req *v1.UnsubscribeReq) 
 			contact_activity.UpdateActivityByEmailAndGroup(claims.Email, groupId)
 
 			if err != nil {
-				g.Log().Error(ctx, "Failed to update contact status: %v", err)
+				g.Log().Errorf(ctx, "Failed to update contact status: %v", err)
 				return err
 			}
 
 			affected, _ := result.RowsAffected()
 			if affected == 0 {
-				g.Log().Warning(ctx, "No contact record found for email: %s in group: %d", claims.Email, groupId)
+				g.Log().Warningf(ctx, "No contact record found for email: %s in group: %d", claims.Email, groupId)
 
 			}
 		}
@@ -73,7 +73,7 @@ func (c *ControllerV1) Unsubscribe(ctx context.Context, req *v1.UnsubscribeReq) 
 			})
 
 			if err != nil {
-				g.Log().Error(ctx, "Failed to record unsubscribe: %v", err)
+				g.Log().Errorf(ctx, "Failed to record unsubscribe: %v", err)
 				return err
 			}
 

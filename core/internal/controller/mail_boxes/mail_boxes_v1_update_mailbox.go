@@ -36,6 +36,6 @@ func (c *ControllerV1) UpdateMailbox(ctx context.Context, req *v1.UpdateMailboxR
 		Log:  "Updated mailbox:" + mailbox.Username + " successfully",
 		Data: mailbox,
 	})
-	res.SetSuccess("Mailbox updated successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Mailbox updated successfully"))
 	return
 }

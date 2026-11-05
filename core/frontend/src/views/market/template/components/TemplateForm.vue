@@ -48,6 +48,7 @@
 <script lang="ts" setup>
 import { i18n } from '@/i18n'
 import { UploadFileInfo } from 'naive-ui'
+import { Message } from '@/utils'
 import { useModal } from '@/hooks/modal/useModal'
 import { addTemplate, updateTemplate } from '@/api/modules/market/template'
 import type { Template } from '../interface'
@@ -57,7 +58,7 @@ const EmailEditor = defineAsyncComponent(() => import('@/features/EmailEditor/in
 const isEdit = ref(false)
 
 const title = computed(() => {
-	return isEdit.value ? 'Edit template' : 'New template'
+	return isEdit.value ? i18n.global.t('ui.template.editTitle') : i18n.global.t('ui.template.addTitle')
 })
 
 const id = ref(0)
@@ -118,6 +119,10 @@ const [Modal, modalApi] = useModal({
 		}
 	},
 	onConfirm: async () => {
+		if (!form.temp_name.trim()) {
+			Message.error(i18n.global.t('market.template.add.validation.nameRequired'))
+			return Promise.reject()
+		}
 		if (isEdit.value) {
 			await updateTemplate({ id: id.value, ...toRaw(form) })
 		} else {

@@ -23,6 +23,6 @@ func (c *ControllerV1) ConsoleApplyCert(ctx context.Context, req *v1.ConsoleAppl
 		Log:  "Apply certificate for console successfully",
 	})
 
-	res.SetSuccess("Certificate applied successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Certificate applied successfully"))
 	return
 }

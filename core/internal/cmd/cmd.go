@@ -3,7 +3,9 @@ package cmd
 import (
 	"billionmail-core/internal/consts"
 	"billionmail-core/internal/controller/abnormal_recipient"
+	api_key_ctrl "billionmail-core/internal/controller/api_key"
 	"billionmail-core/internal/controller/askai"
+	automation_ctrl "billionmail-core/internal/controller/automation"
 	"billionmail-core/internal/controller/batch_mail"
 	"billionmail-core/internal/controller/campaign"
 	"billionmail-core/internal/controller/contact"
@@ -19,12 +21,17 @@ import (
 	"billionmail-core/internal/controller/middleware"
 	"billionmail-core/internal/controller/operation_log"
 	"billionmail-core/internal/controller/overview"
+	"billionmail-core/internal/controller/portal"
 	"billionmail-core/internal/controller/rbac"
 	"billionmail-core/internal/controller/relay"
+	"billionmail-core/internal/controller/report"
+	send_limit_ctrl "billionmail-core/internal/controller/send_limit"
 	"billionmail-core/internal/controller/settings"
 	"billionmail-core/internal/controller/subscribe_list"
 	"billionmail-core/internal/controller/tags"
+	"billionmail-core/internal/controller/users"
 	video_outreach_ctrl "billionmail-core/internal/controller/video_outreach"
+	webhook_ctrl "billionmail-core/internal/controller/webhook"
 	"billionmail-core/internal/service/database_initialization"
 	docker "billionmail-core/internal/service/dockerapi"
 	"billionmail-core/internal/service/maillog_stat"
@@ -266,6 +273,10 @@ var (
 								if claims, err := rbac2.JWT().ParseTokenByRequest(r); err == nil && claims != nil && claims.ApiToken {
 									return
 								}
+								// API keys are verified by the auth middleware.
+								if rbac2.ApiKeyFromRequest(r.Header.Get("X-API-Key"), r.Header.Get("Authorization")) != "" {
+									return
+								}
 								resp := public.CodeMap[404]
 								resp.Msg = "access denied"
 								r.Response.WriteJson(resp)
@@ -343,6 +354,13 @@ var (
 					tags.NewV1(),
 					video_outreach_ctrl.NewV1(),
 					inbox_placement.NewV1(),
+					users.NewV1(),
+					report.NewV1(),
+					portal.NewV1(),
+					automation_ctrl.NewV1(),
+					webhook_ctrl.NewV1(),
+					api_key_ctrl.NewV1(),
+					send_limit_ctrl.NewV1(),
 				)
 			})
 
@@ -457,7 +475,7 @@ var (
 					return
 				}
 
-				if safepath != "" && !r.Session.MustGet("safe_path_pass", false).Bool() {
+				if safepath != "" && !isSafePathPublicRoute(r.URL.Path) && !r.Session.MustGet("safe_path_pass", false).Bool() {
 					r.Response.WriteHeader(404)
 					return
 				}

@@ -33,7 +33,7 @@ func (c *ControllerV1) GetGroupInfo(ctx context.Context, req *v1.GetGroupInfoReq
 			Where("id", group.Id).
 			Update()
 		if err != nil {
-			g.Log().Error(ctx, "Failed to update the group token: %v", err)
+			g.Log().Errorf(ctx, "Failed to update the group token: %v", err)
 		}
 	}
 	if group.WelcomeHtml == "" {

@@ -74,6 +74,17 @@ func (c *ControllerV1) ListTasks(ctx context.Context, req *v1.ListTasksReq) (res
 		groupNameMap = make(map[int]string)
 	}
 
+	// Batch load template names; an empty name on an unfinished task means its template was deleted
+	templateIds := make([]int, 0, len(tasks))
+	for _, task := range tasks {
+		templateIds = append(templateIds, task.TemplateId)
+	}
+	templateNameMap, err := batch_mail.GetTemplateNamesByIds(ctx, templateIds)
+	if err != nil {
+		g.Log().Warningf(ctx, "Failed to load template names: %v", err)
+		templateNameMap = make(map[int]string)
+	}
+
 	// Create tag lookup map
 	tagMap := make(map[int]v1.TagInfo)
 	for _, tag := range allTags {
@@ -84,6 +95,8 @@ func (c *ControllerV1) ListTasks(ctx context.Context, req *v1.ListTasksReq) (res
 		detail := &v1.TaskDetail{
 			EmailTask: *task,
 		}
+
+		detail.TemplateName = templateNameMap[task.TemplateId]
 
 		// Set group name
 		if groupName, exists := groupNameMap[task.GroupId]; exists {
@@ -139,6 +152,12 @@ func (c *ControllerV1) ListTasks(ctx context.Context, req *v1.ListTasksReq) (res
 		} else {
 			// Default progress for tasks with no recipients
 			detail.Progress = 0
+		}
+
+		// sends_count comes from the mail log a little later; a completed task has handed every
+		// recipient to the MTA already, so do not show it as 0%
+		if task.TaskProcess == batch_mail.TaskProcessCompleted {
+			detail.Progress = 100
 		}
 
 		task_list[i] = detail

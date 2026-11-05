@@ -7,6 +7,7 @@ import (
 	"billionmail-core/internal/service/mail_service"
 	"billionmail-core/internal/service/maillog_stat"
 	"billionmail-core/internal/service/public"
+	"billionmail-core/internal/service/send_limit"
 	"context"
 	"fmt"
 	"strings"
@@ -95,6 +96,11 @@ func (p *WorkerPool) worker(ctx context.Context) {
 func (p *WorkerPool) processMail(ctx context.Context, log ApiMailLog) {
 	ctx, cancel := context.WithTimeout(ctx, SendTimeout*time.Second)
 	defer cancel()
+
+	// over the domain's send limit: leave it pending for a later run
+	if !send_limit.Take(ctx, log.Addresser) {
+		return
+	}
 
 	// Get data from cache, if not exist, fetch from database
 	apiTemplate, ok := p.cache.ApiTemplates[log.ApiId]
@@ -268,6 +274,10 @@ func ProcessApiMailQueue(ctx context.Context) {
 					go func(batch []ApiMailLog, sender *mail_service.EmailSender) {
 						defer innerWg.Done()
 						for _, log := range batch {
+							// over the domain's send limit: leave it pending for a later run
+							if !send_limit.Take(ctx, log.Addresser) {
+								continue
+							}
 							apiTemplate, ok := cache.ApiTemplates[log.ApiId]
 							if !ok {
 								err := g.DB().Model("api_templates").Where("id", log.ApiId).Ctx(ctx).Scan(&apiTemplate)

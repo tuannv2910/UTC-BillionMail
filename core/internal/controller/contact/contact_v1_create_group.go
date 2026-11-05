@@ -75,7 +75,7 @@ func (c *ControllerV1) CreateGroup(ctx context.Context, req *v1.CreateGroupReq) 
 		}
 
 		// parse contacts from file content
-		contacts := parseEmailContent(ctx, req.FileData, 1)
+		contacts, _ := filterValidEmails(ctx, parseEmailContent(ctx, req.FileData, 1))
 		if len(contacts) == 0 {
 			res.Code = 400
 			res.SetError(gerror.New(public.LangCtx(ctx, "No valid contacts found in file")))

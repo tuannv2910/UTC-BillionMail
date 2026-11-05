@@ -3,6 +3,7 @@ package timers
 import (
 	"billionmail-core/internal/service/abnormal_recipient"
 	"billionmail-core/internal/service/askai"
+	"billionmail-core/internal/service/automation"
 	"billionmail-core/internal/service/batch_mail"
 	"billionmail-core/internal/service/collect"
 	"billionmail-core/internal/service/domains"
@@ -15,6 +16,7 @@ import (
 	"billionmail-core/internal/service/relay"
 	"billionmail-core/internal/service/video_gen"
 	"billionmail-core/internal/service/warmup"
+	"billionmail-core/internal/service/webhook"
 	"context"
 	"time"
 
@@ -139,7 +141,8 @@ func Start(ctx context.Context) (err error) {
 	// askai timers
 	gtimer.Add(5*time.Second, askai.AutoGetProjectInfo)
 
-	gtimer.Add(30*time.Minute, func() {
+	// move bounced recipients to the suspend list soon after the bounce, so the next campaign skips them
+	gtimer.Add(5*time.Minute, func() {
 		abnormal_recipient.AbnormalRecipientAutoStat(context.Background())
 	})
 
@@ -192,6 +195,20 @@ func Start(ctx context.Context) (err error) {
 	// Video generation pipeline orchestrator
 	gtimer.Add(30*time.Second, func() {
 		video_gen.ProcessVideoJobs(ctx)
+	})
+
+	// Automation flows: enroll triggered contacts and send due steps
+	gtimer.Add(time.Minute, func() {
+		automation.Tick(ctx)
+	})
+
+	// Outbound webhooks: collect mail events and deliver them
+	gtimer.Add(20*time.Second, func() {
+		webhook.Tick(ctx)
+	})
+
+	gtimer.Add(24*time.Hour, func() {
+		webhook.Prune(ctx)
 	})
 
 	// Check the domain name blacklist

@@ -1,4 +1,285 @@
 {
+	"sendLimits": {
+		"deleteContent": "{domain} の送信上限を削除しますか？",
+		"deleteTitle": "上限を削除",
+		"unlimited": "無制限",
+		"dayUsage": "今日 (UTC)",
+		"hourUsage": "今の1時間",
+		"zero": "0は無制限です。枠は毎正時とUTCの0時にリセットされます。",
+		"daily": "1日あたり",
+		"hourly": "1時間あたり",
+		"domain": "送信ドメイン",
+		"intro": "送信ドメインごとに、BillionMailが1時間・1日に送信するメール数（キャンペーン、送信API、オートメーション）を制限します。キャンペーンは次の時間枠まで待機し、APIとオートメーションのメールはキューに残ります。",
+		"edit": "上限を編集",
+		"add": "上限を追加"
+	},
+	"apiKeys": {
+		"deleteContent": "「{name}」を無効化しますか？このキーを使うシステムはすぐに動作しなくなります。",
+		"deleteTitle": "APIキーを無効化",
+		"copyOnce": "今すぐこのキーをコピーしてください。安全のためハッシュで保存され、再表示されません。",
+		"active": "有効",
+		"lastUsed": "最終使用",
+		"never": "無期限",
+		"expires": "有効期限",
+		"rateLimit": "リクエスト/分",
+		"owner": "アカウント",
+		"name": "名前",
+		"docs": "APIリファレンス：",
+		"intro": "APIキーを使うと、他のシステムからBillionMail API（連絡先、グループ、テンプレート、キャンペーン、メールボックス、ドメインなど）を利用できます。キーは作成したアカウントの権限を持ち、ユーザーや他のキーは管理できません。",
+		"saving": "保存中...",
+		"add": "APIキーを作成"
+	},
+	"automation": {
+		"events": {
+			"webhook_test": "テスト",
+			"contact_unsubscribed": "配信停止",
+			"email_received": "メール受信",
+			"email_complained": "苦情",
+			"email_clicked": "クリック",
+			"email_opened": "開封",
+			"email_deferred": "保留",
+			"email_bounced": "バウンス",
+			"email_delivered": "配信済み"
+		},
+		"delivery": {
+			"failed": "失敗",
+			"sent": "配信済み",
+			"pending": "保留中"
+		},
+		"webhook": {
+			"deleteContent": "「{name}」と配信履歴を削除しますか？",
+			"deleteTitle": "Webhookを削除",
+			"retry": "再試行",
+			"payload": "ペイロード / エラー",
+			"attempts": "試行回数",
+			"event": "イベント",
+			"deliveries": "「{name}」の配信履歴",
+			"testing": "テストイベントを送信中...",
+			"copySecret": "シークレットをコピー",
+			"history": "履歴",
+			"lastResult": "直近の配信",
+			"off": "オフ",
+			"on": "オン",
+			"active": "有効",
+			"signHelp": "X-BillionMail-Signature = \"sha256=\" + HMAC-SHA256(シークレット, X-BillionMail-Timestamp + \".\" + 本文) でリクエストを検証してください。",
+			"secretKeep": "空欄で現在のシークレットを維持",
+			"secretAuto": "空欄で自動生成",
+			"secret": "署名シークレット",
+			"allEvents": "すべてのイベント",
+			"eventsHelp": "すべて未選択の場合は全イベントを受信します。",
+			"events": "イベント",
+			"url": "URL",
+			"name": "名前",
+			"intro": "メールイベント（配信、バウンス、開封、クリック、配信停止、受信）を署名付きJSONのPOSTで自社システム、n8n、CRMに送信します。失敗した呼び出しは約8時間再試行されます。",
+			"edit": "Webhookを編集",
+			"add": "Webhookを追加"
+		},
+		"runStatus": {
+			"failed": "失敗",
+			"stopped": "離脱",
+			"done": "完了",
+			"waiting": "進行中"
+		},
+		"runs": {
+			"time": "時間",
+			"error": "直近のエラー",
+			"next": "次のステップ",
+			"sent": "送信",
+			"progress": "ステップ",
+			"status": "状態",
+			"contact": "連絡先",
+			"all": "すべての状態",
+			"search": "メールを検索",
+			"title": "「{name}」の連絡先"
+		},
+		"unit": {
+			"days": "日",
+			"hours": "時間",
+			"minutes": "分"
+		},
+		"condition": {
+			"not_clicked": "前のメールのリンクがクリックされていない",
+			"clicked": "前のメールのリンクがクリックされた",
+			"not_opened": "前のメールが開封されていない",
+			"opened": "前のメールが開封された",
+			"none": "常に送信"
+		},
+		"step": {
+			"condition": "送信条件",
+			"fullName": "送信者名",
+			"sender": "送信者",
+			"subject": "件名",
+			"template": "テンプレート",
+			"send": "メール送信",
+			"wait": "待機"
+		},
+		"trigger": {
+			"clicked": "連絡先がキャンペーンのリンクをクリックした",
+			"opened": "連絡先がキャンペーンを開封した",
+			"tag_added": "連絡先にタグが付いた",
+			"contact_added": "連絡先がグループに追加された"
+		},
+		"flow": {
+			"deleteContent": "「{name}」を削除しますか？このフローで待機中の連絡先には以降のメールが送信されません。",
+			"deleteTitle": "フローを削除",
+			"enrolled": "{count} 件の連絡先を追加しました",
+			"enrollContent": "トリガーのグループまたはタグの現在の連絡先をすべて「{name}」に追加しますか？既にフロー内の連絡先はスキップされます。",
+			"enrollTitle": "既存の連絡先を追加",
+			"enroll": "既存を追加",
+			"contacts": "連絡先",
+			"emailsSent": "送信数",
+			"stoppedFailed": "離脱 / 失敗",
+			"stepCount": "{count} ステップ",
+			"active": "有効",
+			"intro": "メールを自動送信します：新規購読者へのウェルカムシリーズ、タグ追加後のフォローアップ、キャンペーンを開封・クリックした人への続報など。",
+			"help": "各連絡先がフローに入るのは1回だけです。配信停止またはバウンスした連絡先は自動的にフローから外れます。新しいフローは有効にするまで一時停止です。",
+			"steps": "ステップ",
+			"campaign": "キャンペーン",
+			"tag": "タグ",
+			"group": "連絡先グループ",
+			"trigger": "開始条件",
+			"name": "名前",
+			"edit": "フローを編集",
+			"add": "フローを作成"
+		},
+		"api": {
+			"saving": "保存中..."
+		},
+		"tabs": {
+			"webhooks": "Webhook",
+			"flows": "フロー"
+		}
+	},
+	"portal": {
+		"forward": {
+			"help": "すべてのメッセージのコピーはこのメールボックスに残ります。最大10件まで。",
+			"to": "転送先",
+			"enable": "受信メールを転送する",
+			"tab": "転送"
+		},
+		"autoReply": {
+			"help": "送信者ごとに間隔内で最大1回返信します。迷惑メールには返信しません。",
+			"days": "返信間隔（日）",
+			"end": "終了日",
+			"start": "開始日",
+			"body": "メッセージ",
+			"subjectHint": "空欄の場合は「Auto: <元の件名>」を使用",
+			"subject": "件名",
+			"enable": "自動返信を送信する",
+			"tab": "自動返信"
+		},
+		"sessionExpired": "セッションの有効期限が切れました。再度サインインしてください",
+		"passwordRule": "8文字以上で、大文字・小文字・数字を含めてください。",
+		"passwordChanged": "パスワードを変更しました",
+		"saved": "保存しました",
+		"storage": "使用容量",
+		"openWebmail": "Webメールを開く",
+		"signOut": "サインアウト",
+		"signIn": "サインイン",
+		"password": "パスワード",
+		"email": "メールアドレス",
+		"subtitle": "メールアドレスとメールボックスのパスワードでサインイン",
+		"title": "メールボックスセルフサービス"
+	},
+	"reports": {
+		"columns": {
+			"details": "サーバー応答",
+			"clicks": "クリック",
+			"opens": "開封",
+			"status": "ステータス",
+			"noCampaign": "API / その他",
+			"campaign": "キャンペーン",
+			"recipient": "受信者",
+			"time": "時間"
+		},
+		"status": {
+			"complained": "苦情",
+			"clicked": "クリック",
+			"not_opened": "未開封",
+			"opened": "開封",
+			"deferred": "保留",
+			"bounced": "バウンス",
+			"sent": "配信済み"
+		},
+		"summary": {
+			"total": "送信総数"
+		},
+		"filter": {
+			"recipient": "受信者メール",
+			"allCampaigns": "すべてのキャンペーン"
+		},
+		"exporting": "エクスポート中です。お待ちください..."
+	},
+	"users": {
+		"password": {
+			"signInAgain": "パスワードを変更しました。新しいパスワードで再度ログインしてください。",
+			"mismatch": "パスワードが一致しません",
+			"confirm": "新しいパスワード（確認）",
+			"currentRequired": "現在のパスワードを入力してください",
+			"current": "現在のパスワード",
+			"change": "パスワードを変更"
+		},
+		"modules": {
+			"users": "ユーザー",
+			"settings": "設定",
+			"logs": "ログ",
+			"automation": "オートメーション",
+			"reports": "レポート",
+			"smtp": "SMTP リレー",
+			"mailboxes": "メールボックス",
+			"domains": "ドメイン",
+			"contacts": "連絡先",
+			"marketing": "メールマーケティング、テンプレート、送信 API",
+			"overview": "概要",
+			"all": "すべてのページ"
+		},
+		"role": {
+			"deleteContent": "ロール「{name}」を削除しますか？ユーザーに割り当て済みのロールは削除できません。",
+			"deleteTitle": "ロールを削除",
+			"help": "admin ロールはすべての権限を持ち、ユーザー管理ができる唯一のロールです。他のロールは選択したページのみ表示され、「閲覧のみ」は作成・変更・削除ができません。",
+			"builtin": "組み込み",
+			"users": "ユーザー数",
+			"readWrite": "閲覧と編集",
+			"readOnly": "閲覧のみ",
+			"access": "権限",
+			"modulesRequired": "ページを1つ以上選択してください",
+			"modules": "アクセス可能なページ",
+			"description": "説明",
+			"nameHint": "2〜32文字：英数字、ハイフン、アンダースコア",
+			"name": "ロール",
+			"edit": "ロールを編集",
+			"add": "ロールを追加"
+		},
+		"user": {
+			"deleteContent": "ユーザー「{name}」を削除しますか？元に戻せません。",
+			"deleteTitle": "ユーザーを削除",
+			"resetPasswordFor": "{name} のパスワードをリセット",
+			"resetPassword": "パスワードをリセット",
+			"lastLogin": "最終ログイン",
+			"disabled": "無効",
+			"active": "有効",
+			"status": "ステータス",
+			"roleRequired": "ロールを1つ以上選択してください",
+			"roles": "ロール",
+			"passwordHint": "8文字以上",
+			"newPassword": "新しいパスワード",
+			"password": "パスワード",
+			"emailInvalid": "メールアドレスが正しくありません",
+			"email": "メール",
+			"usernameHint": "3〜32文字：英数字、ドット、ハイフン、アンダースコア",
+			"username": "ユーザー名",
+			"searchPlaceholder": "ユーザー名またはメールで検索",
+			"edit": "ユーザーを編集",
+			"add": "ユーザーを追加"
+		},
+		"api": {
+			"saving": "保存中です。お待ちください..."
+		},
+		"tabs": {
+			"roles": "ロール",
+			"users": "ユーザー"
+		}
+	},
 	"common": {
 		"all": {
 			"text": "すべて",
@@ -50,6 +331,7 @@
 	},
 	"components": {
 		"tableHelp": {
+			"noData": "データがありません",
 			"text1": "質問や提案は {issues} に投稿し、プロジェクトを応援するために Github で {star} を付けてください。",
 			"text2": "皆様の積極的な参加を高く評価しています。ありがとうございます。"
 		},
@@ -82,6 +364,15 @@
 			"invalidUrl": "無効なURL"
 		},
 		"menu": {
+			"sendQueue": "送信キュー",
+			"aiModel": "AI モデル",
+			"tags": "タグ",
+			"suspendList": "一時停止リスト",
+			"sendLimits": "送信上限",
+			"apiKeys": "APIキー",
+			"automation": "オートメーション",
+			"reports": "レポート",
+			"users": "ユーザー",
 			"blacklist": "ブラックリスト",
 			"overview": "概要",
 			"market": "マーケティング",
@@ -247,6 +538,11 @@
 	},
 	"market": {
 		"task": {
+			"failure": {
+				"detailsTitle": "失敗の詳細 [{domain}]",
+				"details": "詳細",
+				"title": "配信失敗 [{subject}]"
+			},
 			"title": "タスク",
 			"actions": {
 				"add": "タスク追加",
@@ -269,6 +565,9 @@
 				"errorMsg": "エラーメッセージ"
 			},
 			"status": {
+				"doneCollecting": "完了、結果を集計中",
+				"templateMissing": "テンプレート削除済み",
+				"paused": "一時停止中",
 				"pending": "保留中",
 				"processing": "処理中",
 				"done": "完了"
@@ -637,6 +936,7 @@
 			"useAiTools": "AIツールを使用してメールコンテンツを自動生成し、作業効率を向上させます。",
 			"create": "作成",
 			"notices": {
+				"aiInitFailed": "AI 設定の初期化に失敗しました。しばらくしてから再試行してください。",
 				"domainListEmpty": "BillionMailでメール送信用の最初のドメインを作成してください",
 				"aiConfigurationInvalid": "現在AIモデルが設定されていないため、AIモデルを使用してメールテンプレートを作成できません",
 				"invalidBrandDomain": "まずドメインのブランド情報を作成してください"
@@ -1376,6 +1676,7 @@
 		}
 	},
 	"mailbox": {
+		"portalLink": "メールボックス利用者は次のページでパスワード・自動返信・転送を管理できます：",
 		"title": "メールボックス管理",
 		"actions": {
 			"add": "メールボックス追加",
@@ -1863,6 +2164,13 @@
 		}
 	},
 	"editor": {
+		"defaults": {
+			"poweredBy": "Powered by",
+			"unsubscribe": "配信停止",
+			"text": "テキスト",
+			"header": "見出し",
+			"buttonText": "ボタンテキスト"
+		},
 		"action": "アクション",
 		"buttonOptions": "ボタンオプション",
 		"container": "コンテナ",
@@ -1992,6 +2300,8 @@
 			"unconfirmed": "未確認"
 		},
 		"template": {
+			"editTitle": "テンプレートを編集",
+			"addTitle": "新規テンプレート",
 			"name": "名前",
 			"type": "タイプ",
 			"drag": "ドラッグ"

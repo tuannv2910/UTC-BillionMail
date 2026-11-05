@@ -1,4 +1,285 @@
 {
+	"sendLimits": {
+		"deleteContent": "Bỏ giới hạn gửi của {domain}?",
+		"deleteTitle": "Bỏ giới hạn",
+		"unlimited": "Không giới hạn",
+		"dayUsage": "Hôm nay (UTC)",
+		"hourUsage": "Giờ này",
+		"zero": "0 là không giới hạn. Khung đếm reset đầu mỗi giờ và lúc 0h UTC.",
+		"daily": "Mỗi ngày",
+		"hourly": "Mỗi giờ",
+		"domain": "Domain gửi",
+		"intro": "Giới hạn số email BillionMail gửi theo từng domain mỗi giờ và mỗi ngày (chiến dịch, API gửi và tự động hoá). Chiến dịch sẽ chờ khung giờ tiếp theo, email API và tự động hoá được giữ lại trong hàng đợi.",
+		"edit": "Sửa giới hạn",
+		"add": "Thêm giới hạn"
+	},
+	"apiKeys": {
+		"deleteContent": "Thu hồi \"{name}\"? Hệ thống đang dùng key này sẽ ngừng hoạt động ngay.",
+		"deleteTitle": "Thu hồi API key",
+		"copyOnce": "Hãy sao chép key ngay. Vì lý do bảo mật key chỉ được lưu dạng băm và sẽ không hiển thị lại.",
+		"active": "Bật",
+		"lastUsed": "Dùng lần cuối",
+		"never": "Không hết hạn",
+		"expires": "Hết hạn",
+		"rateLimit": "Request / phút",
+		"owner": "Tài khoản",
+		"name": "Tên",
+		"docs": "Tài liệu API:",
+		"intro": "API key cho phép hệ thống khác dùng API của BillionMail (liên hệ, nhóm, mẫu, chiến dịch, hộp thư, domain...). Key có quyền của tài khoản đã tạo ra nó và không thể quản lý người dùng hay key khác.",
+		"saving": "Đang lưu...",
+		"add": "Tạo API key"
+	},
+	"automation": {
+		"events": {
+			"webhook_test": "Thử",
+			"contact_unsubscribed": "Huỷ đăng ký",
+			"email_received": "Nhận thư",
+			"email_complained": "Báo spam",
+			"email_clicked": "Đã nhấp",
+			"email_opened": "Đã mở",
+			"email_deferred": "Tạm hoãn",
+			"email_bounced": "Bị trả lại",
+			"email_delivered": "Đã tới hộp thư"
+		},
+		"delivery": {
+			"failed": "Lỗi",
+			"sent": "Đã gửi",
+			"pending": "Đang chờ"
+		},
+		"webhook": {
+			"deleteContent": "Xoá \"{name}\" và lịch sử gửi?",
+			"deleteTitle": "Xoá webhook",
+			"retry": "Thử lại",
+			"payload": "Nội dung / lỗi",
+			"attempts": "Số lần thử",
+			"event": "Sự kiện",
+			"deliveries": "Lịch sử gửi của \"{name}\"",
+			"testing": "Đang gửi sự kiện thử...",
+			"copySecret": "Sao chép khoá",
+			"history": "Lịch sử",
+			"lastResult": "Lần gửi gần nhất",
+			"off": "Tắt",
+			"on": "Bật",
+			"active": "Bật",
+			"signHelp": "Xác thực request bằng X-BillionMail-Signature = \"sha256=\" + HMAC-SHA256(khoá, X-BillionMail-Timestamp + \".\" + body).",
+			"secretKeep": "Để trống để giữ khoá hiện tại",
+			"secretAuto": "Để trống để tự tạo",
+			"secret": "Khoá ký",
+			"allEvents": "Tất cả sự kiện",
+			"eventsHelp": "Không chọn gì để nhận tất cả sự kiện.",
+			"events": "Sự kiện",
+			"url": "URL",
+			"name": "Tên",
+			"intro": "Gửi sự kiện email (đã gửi tới, bị trả lại, mở, nhấp, huỷ đăng ký, nhận thư) tới hệ thống của bạn, n8n hoặc CRM dưới dạng JSON POST có chữ ký. Lần gọi lỗi sẽ được thử lại trong khoảng 8 giờ.",
+			"edit": "Sửa webhook",
+			"add": "Thêm webhook"
+		},
+		"runStatus": {
+			"failed": "Lỗi",
+			"stopped": "Đã rời",
+			"done": "Hoàn thành",
+			"waiting": "Đang chạy"
+		},
+		"runs": {
+			"time": "Thời gian",
+			"error": "Lỗi gần nhất",
+			"next": "Bước tiếp lúc",
+			"sent": "Đã gửi",
+			"progress": "Bước",
+			"status": "Trạng thái",
+			"contact": "Liên hệ",
+			"all": "Tất cả trạng thái",
+			"search": "Tìm email",
+			"title": "Liên hệ trong \"{name}\""
+		},
+		"unit": {
+			"days": "ngày",
+			"hours": "giờ",
+			"minutes": "phút"
+		},
+		"condition": {
+			"not_clicked": "Chưa nhấp link nào trong email trước",
+			"clicked": "Link trong email trước đã được nhấp",
+			"not_opened": "Email trước chưa được mở",
+			"opened": "Email trước đã được mở",
+			"none": "Luôn gửi"
+		},
+		"step": {
+			"condition": "Chỉ gửi khi",
+			"fullName": "Tên người gửi",
+			"sender": "Người gửi",
+			"subject": "Tiêu đề",
+			"template": "Mẫu email",
+			"send": "Gửi email",
+			"wait": "Chờ"
+		},
+		"trigger": {
+			"clicked": "Liên hệ nhấp link trong chiến dịch",
+			"opened": "Liên hệ mở email chiến dịch",
+			"tag_added": "Liên hệ được gắn thẻ",
+			"contact_added": "Liên hệ được thêm vào nhóm"
+		},
+		"flow": {
+			"deleteContent": "Xoá \"{name}\"? Liên hệ đang chờ trong luồng sẽ không nhận thêm email.",
+			"deleteTitle": "Xoá luồng",
+			"enrolled": "Đã thêm {count} liên hệ",
+			"enrollContent": "Thêm toàn bộ liên hệ hiện có của nhóm/thẻ kích hoạt vào \"{name}\"? Liên hệ đã có trong luồng sẽ được bỏ qua.",
+			"enrollTitle": "Thêm liên hệ hiện có",
+			"enroll": "Thêm liên hệ hiện có",
+			"contacts": "Liên hệ",
+			"emailsSent": "Email đã gửi",
+			"stoppedFailed": "Rời / lỗi",
+			"stepCount": "{count} bước",
+			"active": "Bật",
+			"intro": "Gửi email tự động: chuỗi chào mừng cho người đăng ký mới, email chăm sóc sau khi gắn thẻ, hoặc email tiếp theo cho người đã mở/nhấp một chiến dịch.",
+			"help": "Mỗi liên hệ chỉ vào luồng một lần. Liên hệ huỷ đăng ký hoặc bị trả thư sẽ tự rời luồng. Luồng mới ở trạng thái tạm dừng cho tới khi bạn bật.",
+			"steps": "Các bước",
+			"campaign": "Chiến dịch",
+			"tag": "Thẻ",
+			"group": "Nhóm liên hệ",
+			"trigger": "Bắt đầu khi",
+			"name": "Tên",
+			"edit": "Sửa luồng",
+			"add": "Tạo luồng"
+		},
+		"api": {
+			"saving": "Đang lưu..."
+		},
+		"tabs": {
+			"webhooks": "Webhook",
+			"flows": "Luồng tự động"
+		}
+	},
+	"portal": {
+		"forward": {
+			"help": "Hộp thư này vẫn giữ một bản sao của mọi thư. Tối đa 10 địa chỉ.",
+			"to": "Chuyển tới",
+			"enable": "Bật chuyển tiếp thư đến",
+			"tab": "Chuyển tiếp thư"
+		},
+		"autoReply": {
+			"help": "Mỗi người gửi chỉ nhận tối đa một thư trả lời trong khoảng thời gian này. Thư bị đánh dấu spam sẽ không được trả lời.",
+			"days": "Trả lời mỗi người gửi (ngày/lần)",
+			"end": "Ngày kết thúc",
+			"start": "Ngày bắt đầu",
+			"body": "Nội dung",
+			"subjectHint": "Để trống sẽ dùng \"Auto: <tiêu đề gốc>\"",
+			"subject": "Tiêu đề",
+			"enable": "Bật trả lời tự động",
+			"tab": "Trả lời tự động"
+		},
+		"sessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+		"passwordRule": "Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và chữ số.",
+		"passwordChanged": "Đã đổi mật khẩu",
+		"saved": "Đã lưu",
+		"storage": "Dung lượng đã dùng",
+		"openWebmail": "Mở webmail",
+		"signOut": "Đăng xuất",
+		"signIn": "Đăng nhập",
+		"password": "Mật khẩu",
+		"email": "Địa chỉ email",
+		"subtitle": "Đăng nhập bằng địa chỉ email và mật khẩu hộp thư của bạn",
+		"title": "Tự quản lý hộp thư"
+	},
+	"reports": {
+		"columns": {
+			"details": "Phản hồi từ máy chủ",
+			"clicks": "Lượt nhấp",
+			"opens": "Lượt mở",
+			"status": "Trạng thái",
+			"noCampaign": "API / khác",
+			"campaign": "Chiến dịch",
+			"recipient": "Người nhận",
+			"time": "Thời gian"
+		},
+		"status": {
+			"complained": "Báo spam",
+			"clicked": "Đã nhấp",
+			"not_opened": "Chưa mở",
+			"opened": "Đã mở",
+			"deferred": "Đang chờ gửi lại",
+			"bounced": "Bị trả lại",
+			"sent": "Đã đến hộp thư"
+		},
+		"summary": {
+			"total": "Tổng số đã gửi"
+		},
+		"filter": {
+			"recipient": "Email người nhận",
+			"allCampaigns": "Tất cả chiến dịch"
+		},
+		"exporting": "Đang xuất file, vui lòng chờ..."
+	},
+	"users": {
+		"password": {
+			"signInAgain": "Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.",
+			"mismatch": "Mật khẩu nhập lại không khớp",
+			"confirm": "Nhập lại mật khẩu mới",
+			"currentRequired": "Nhập mật khẩu hiện tại",
+			"current": "Mật khẩu hiện tại",
+			"change": "Đổi mật khẩu"
+		},
+		"modules": {
+			"users": "Người dùng",
+			"settings": "Cài đặt",
+			"logs": "Nhật ký",
+			"automation": "Tự động hoá",
+			"reports": "Báo cáo",
+			"smtp": "SMTP relay",
+			"mailboxes": "Hộp thư",
+			"domains": "Tên miền",
+			"contacts": "Danh bạ",
+			"marketing": "Email marketing, mẫu email, Send API",
+			"overview": "Tổng quan",
+			"all": "Tất cả các trang"
+		},
+		"role": {
+			"deleteContent": "Xoá vai trò \"{name}\"? Vai trò đang gán cho người dùng thì không xoá được.",
+			"deleteTitle": "Xoá vai trò",
+			"help": "Vai trò admin có toàn quyền và là vai trò duy nhất quản lý được người dùng. Các vai trò khác chỉ thấy những trang được chọn; vai trò \"Chỉ xem\" không thể thêm, sửa hay xoá gì.",
+			"builtin": "Mặc định",
+			"users": "Số người dùng",
+			"readWrite": "Xem và sửa",
+			"readOnly": "Chỉ xem",
+			"access": "Quyền",
+			"modulesRequired": "Chọn ít nhất một trang",
+			"modules": "Trang được phép dùng",
+			"description": "Mô tả",
+			"nameHint": "2-32 ký tự: chữ, số, gạch ngang hoặc gạch dưới",
+			"name": "Vai trò",
+			"edit": "Sửa vai trò",
+			"add": "Thêm vai trò"
+		},
+		"user": {
+			"deleteContent": "Xoá người dùng \"{name}\"? Không thể hoàn tác.",
+			"deleteTitle": "Xoá người dùng",
+			"resetPasswordFor": "Đặt lại mật khẩu cho {name}",
+			"resetPassword": "Đặt lại mật khẩu",
+			"lastLogin": "Đăng nhập gần nhất",
+			"disabled": "Đã khoá",
+			"active": "Hoạt động",
+			"status": "Trạng thái",
+			"roleRequired": "Chọn ít nhất một vai trò",
+			"roles": "Vai trò",
+			"passwordHint": "Tối thiểu 8 ký tự",
+			"newPassword": "Mật khẩu mới",
+			"password": "Mật khẩu",
+			"emailInvalid": "Email không hợp lệ",
+			"email": "Email",
+			"usernameHint": "3-32 ký tự: chữ, số, dấu chấm, gạch ngang hoặc gạch dưới",
+			"username": "Tên đăng nhập",
+			"searchPlaceholder": "Tìm theo tên đăng nhập hoặc email",
+			"edit": "Sửa người dùng",
+			"add": "Thêm người dùng"
+		},
+		"api": {
+			"saving": "Đang lưu, vui lòng chờ..."
+		},
+		"tabs": {
+			"roles": "Vai trò",
+			"users": "Người dùng"
+		}
+	},
 	"common": {
 		"all": {
 			"text": "Tất cả",
@@ -58,6 +339,7 @@
 	},
 	"components": {
 		"tableHelp": {
+			"noData": "Không có dữ liệu",
 			"text1": "Gửi {issues} nếu có câu hỏi hoặc góp ý, và tặng một {star} trên Github để ủng hộ dự án.",
 			"text2": "Chúng tôi rất trân trọng sự đóng góp của bạn. Xin cảm ơn."
 		},
@@ -90,6 +372,15 @@
 			"invalidUrl": "URL không hợp lệ"
 		},
 		"menu": {
+			"sendQueue": "Hàng đợi gửi",
+			"aiModel": "Mô hình AI",
+			"tags": "Thẻ",
+			"suspendList": "Danh sách tạm ngưng",
+			"sendLimits": "Giới hạn gửi",
+			"apiKeys": "API Key",
+			"automation": "Tự động hoá",
+			"reports": "Báo cáo",
+			"users": "Người dùng",
 			"blacklist": "Danh sách đen",
 			"overview": "Tổng quan",
 			"market": "Email Marketing",
@@ -256,6 +547,11 @@
 	},
 	"market": {
 		"task": {
+			"failure": {
+				"detailsTitle": "Chi tiết lỗi [{domain}]",
+				"details": "Chi tiết",
+				"title": "Gửi thất bại [{subject}]"
+			},
 			"title": "Chiến dịch",
 			"actions": {
 				"add": "Thêm chiến dịch",
@@ -280,6 +576,9 @@
 				"errorMsg": "Thông báo lỗi"
 			},
 			"status": {
+				"doneCollecting": "Hoàn thành, đang cập nhật kết quả",
+				"templateMissing": "Mẫu đã bị xoá",
+				"paused": "Tạm dừng",
 				"pending": "Đang chờ",
 				"processing": "Đang xử lý",
 				"done": "Hoàn thành",
@@ -655,6 +954,7 @@
 			"useAiTools": "Sử dụng công cụ AI để tự động tạo nội dung email và nâng cao hiệu quả công việc.",
 			"create": "Tạo",
 			"notices": {
+				"aiInitFailed": "Khởi tạo cấu hình AI thất bại, vui lòng thử lại sau.",
 				"domainListEmpty": "Vui lòng tạo tên miền đầu tiên để BillionMail gửi email",
 				"aiConfigurationInvalid": "Chưa cấu hình mô hình AI, bạn không thể dùng AI để tạo mẫu email",
 				"invalidBrandDomain": "Vui lòng tạo thông tin thương hiệu cho tên miền trước"
@@ -862,7 +1162,7 @@
 				"prefix": "Nhóm:"
 			},
 			"edit": {
-				"title": "Đổi nhóm",
+				"title": "Sửa người đăng ký",
 				"email": "Email",
 				"group": "Nhóm",
 				"status": "Trạng thái",
@@ -1465,6 +1765,7 @@
 		}
 	},
 	"mailbox": {
+		"portalLink": "Chủ hộp thư có thể tự đổi mật khẩu, cài trả lời tự động và chuyển tiếp thư tại",
 		"title": "Quản lý hộp thư",
 		"actions": {
 			"add": "Thêm hộp thư",
@@ -1995,6 +2296,13 @@
 		}
 	},
 	"editor": {
+		"defaults": {
+			"poweredBy": "Được gửi bằng",
+			"unsubscribe": "Huỷ đăng ký",
+			"text": "Văn bản",
+			"header": "Tiêu đề",
+			"buttonText": "Nội dung nút"
+		},
 		"action": "Hành động",
 		"buttonOptions": "Tùy chọn nút",
 		"container": "Khung chứa",
@@ -2084,8 +2392,8 @@
 			"addGroup": "Thêm nhóm",
 			"listType": "Loại danh sách",
 			"exampleCsv": "Ví dụ CSV",
-			"singleOptIn": "Đăng ký một bước",
-			"doubleOptIn": "Đăng ký hai bước (xác nhận email)",
+			"singleOptIn": "Xác nhận một bước",
+			"doubleOptIn": "Xác nhận hai bước (xác nhận qua email)",
 			"scan": "Quét",
 			"method": "Cách xử lý"
 		},
@@ -2124,6 +2432,8 @@
 			"unconfirmed": "Chưa xác nhận"
 		},
 		"template": {
+			"editTitle": "Sửa mẫu",
+			"addTitle": "Thêm mẫu",
 			"name": "Tên",
 			"type": "Loại",
 			"drag": "Kéo thả"

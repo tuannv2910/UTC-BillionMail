@@ -1,6 +1,10 @@
 <template>
 	<div class="p-24px">
 		<div class="bt-title">{{ t('layout.menu.mailboxes') }}</div>
+		<div class="text-12px text-desc mb-12px">
+			{{ t('mailbox.portalLink') }}
+			<a :href="portalUrl" target="_blank" class="text-primary">{{ portalUrl }}</a>
+		</div>
 		<bt-table-layout>
 			<template #toolsLeft>
 				<n-button type="primary" @click="handleAdd">{{ t('mailbox.actions.add') }}</n-button>
@@ -58,6 +62,8 @@ import TablePassword from '@/components/base/bt-table-password/index.vue'
 import DomainSelect from './components/DomainSelect.vue'
 import MailboxForm from './components/MailboxForm.vue'
 import BatchAddModal from './components/MailboxBatchAdd.vue'
+
+const portalUrl = `${window.location.origin}/portal`
 import ImportModal from './components/MailboxImport.vue'
 import ExportModal from './components/MailboxExport.vue'
 

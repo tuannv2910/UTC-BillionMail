@@ -15,7 +15,7 @@
 					:key="index"
 					:class="['choose-item', { active: choosedMethod == item }]"
 					@click="choosedMethod = item">
-					<span class="item-label">{{ item }}</span>
+					<span class="item-label">{{ methodLabel(item) }}</span>
 				</div>
 			</div>
 			<div :class="['url-source', { hidden: choosedMethod !== 'AI' }]">
@@ -30,6 +30,7 @@
 					:render-label="renderLabel">
 				</n-select>
 			</div>
+			<template v-if="choosedMethod == 'AI'">
 			<div v-if="noticeShowFlag == 'normal'" class="desc">
 				{{ $t('template.createTpl.useAiTools') }}
 			</div>
@@ -61,6 +62,7 @@
 					<n-image :src="brandInfoNotice" width="600"></n-image>
 				</n-popover>
 			</div>
+			</template>
 		</div>
 
 		<template #footer>
@@ -99,6 +101,7 @@ import { MailDomain } from '@/views/domain/interface'
 const props = defineProps<{
 	onlyAi?: boolean
 }>()
+const { t } = useI18n()
 const globalStore = useGlobalStore()
 const router = useRouter()
 const methodsList = ref(['Drag', 'AI', 'HTML'])
@@ -109,6 +112,9 @@ const show = ref(false)
 const emits = defineEmits(['confirmType', 'hasCreateTpl'])
 const domainList = ref<any>([])
 const aiConfigurationStatus = ref(false)
+
+// Drag is a UI word, AI and HTML stay as they are
+const methodLabel = (method: string) => (method === 'Drag' ? t('ui.template.drag') : method)
 
 const computedMethodsList = computed(() => {
 	if (props.onlyAi) {
@@ -192,7 +198,7 @@ async function createTemplate() {
 				})
 				updateHasBrandInfo(sourceDomain.value, 1)
 			} catch (error) {
-				Message.error('Failed to initialize AI configuration, please try again later.')
+				Message.error(t('template.createTpl.notices.aiInitFailed'))
 				console.warn(error)
 			}
 		}
@@ -202,6 +208,8 @@ async function createTemplate() {
 			router.push({ name: 'ai-template', params: { chatId } })
 		}
 	} else {
+		// close the chooser so it does not show up again once the template form is saved
+		close()
 		emits('confirmType', choosedMethod.value)
 	}
 }

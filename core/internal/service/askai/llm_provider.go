@@ -18,7 +18,7 @@ var (
 // enabled model is used. It returns the provider and the resolved model.
 func NewLLMProvider(supplierName, modelId string) (llm.Provider, *ModelInfo, error) {
 	if supplierName == "" || modelId == "" {
-		models := Models("")
+		models := ChatModels()
 		if len(models) == 0 {
 			return nil, nil, ErrNoActiveModel
 		}

@@ -366,11 +366,14 @@ func (o *Overview) fillChartDataDaily(data []map[string]interface{}, fillItem ma
 		m[gconv.String(item[fillKey])] = item
 	}
 
-	lst := make([]map[string]interface{}, 0, (endTime-startTime)/86400+1)
-	for i := startTime; i <= endTime; i += 86400 {
-		dayDateObj := time.Unix(i, 0)
-		dayDate := dayDateObj.Format("2006-01-02")
-		dayTime := time.Date(dayDateObj.Year(), dayDateObj.Month(), dayDateObj.Day(), 0, 0, 0, 0, time.Local).Unix()
+	lst := make([]map[string]interface{}, 0, (endTime-startTime)/86400+2)
+	// walk calendar days: stepping 86400s from startTime skipped the last day whenever
+	// startTime was not at midnight of the server timezone
+	last := time.Unix(endTime, 0)
+	first := time.Unix(startTime, 0)
+	for day := time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, time.Local); !day.After(last); day = day.AddDate(0, 0, 1) {
+		dayDate := day.Format("2006-01-02")
+		dayTime := day.Unix()
 
 		if item, ok := m[dayDate]; ok {
 			item[fillKey] = dayTime
@@ -466,16 +469,16 @@ func (o *Overview) sendMailDashboard(campaignID int64, domain string, startTime,
 func (o *Overview) prepareChartData(startTime, endTime int64) (string, string) {
 	columnType := "daily"
 	secs := endTime - startTime
-	xAxisField := "TO_CHAR(TO_TIMESTAMP(sm.log_time_millis / 1000), 'YYYY-MM-DD') as x"
+	xAxisField := "TO_CHAR(" + public.SQLLocalTimestamp("sm.log_time_millis / 1000") + ", 'YYYY-MM-DD') as x"
 
 	if secs < 86400 {
 		columnType = "hourly"
-		xAxisField = "TO_CHAR(TO_TIMESTAMP(sm.log_time_millis / 1000), 'HH24')::integer as x"
+		xAxisField = "TO_CHAR(" + public.SQLLocalTimestamp("sm.log_time_millis / 1000") + ", 'HH24')::integer as x"
 	}
 
 	if secs >= 2592000 {
 		columnType = "monthly"
-		xAxisField = "TO_CHAR(TO_TIMESTAMP(sm.log_time_millis / 1000), 'YYYY-MM') as x"
+		xAxisField = "TO_CHAR(" + public.SQLLocalTimestamp("sm.log_time_millis / 1000") + ", 'YYYY-MM') as x"
 	}
 
 	return columnType, xAxisField

@@ -11,14 +11,15 @@ describe('automation route', () => {
     expect(route.path).toBe('/automation')
   })
 
-  it('has correct meta with hidden true', () => {
+  it('has correct meta and is shown in the menu', () => {
     expect(route.meta).toMatchObject({
       sort: 3,
       key: 'automation',
       title: 'Automation',
+      titleKey: 'layout.menu.automation',
       icon: 'i-mdi-refresh-auto',
-      hidden: true,
     })
+    expect(route.meta?.hidden).toBeFalsy()
   })
 
   it('has one child named Automation', () => {

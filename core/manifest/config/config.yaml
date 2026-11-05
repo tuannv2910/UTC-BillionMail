@@ -16,6 +16,10 @@ server:
   searchPaths: ["public/html"]
   fileServerEnabled: true
 
+  # OpenAPI document and Swagger UI (behind SafePath / IP whitelist like the admin UI)
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+
   # Cookie Configuration
   cookieMaxAge: "365d"
   cookiePath: "/"

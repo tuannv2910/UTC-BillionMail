@@ -75,10 +75,13 @@ func (s *TaskStatService) prepareChartData(startTime, endTime int64) (string, st
 	columnType := "daily"
 	secs := endTime - startTime
 
-	xAxisField := "EXTRACT(EPOCH FROM date_trunc('day', to_timestamp(sm.log_time_millis / 1000)))::bigint as x"
+	// bucket by day and hour of the server timezone, not of the PostgreSQL session;
+	// x is the unix time of local midnight, matching the keys built by fillChartDataDaily
+	local := public.SQLLocalTimestamp("sm.log_time_millis / 1000")
+	xAxisField := "EXTRACT(EPOCH FROM (date_trunc('day', " + local + ") AT TIME ZONE '" + public.AppTimezone() + "'))::bigint as x"
 	if secs < 86400 {
 		columnType = "hourly"
-		xAxisField = "to_char(to_timestamp(sm.log_time_millis / 1000), 'HH24')::integer as x"
+		xAxisField = "to_char(" + local + ", 'HH24')::integer as x"
 	}
 
 	return columnType, xAxisField
@@ -231,8 +234,13 @@ func (s *TaskStatService) fillChartDataDaily(data []map[string]interface{}, fill
 		m[timestamp] = item
 	}
 
-	lst := make([]map[string]interface{}, 0, (endTime-startTime)/86400+1)
-	for t := startTime; t <= endTime; t += 86400 {
+	lst := make([]map[string]interface{}, 0, (endTime-startTime)/86400+2)
+	// walk calendar days from the midnight of the first day, so the buckets line up with the
+	// SQL keys and the last day is not skipped when startTime is not at midnight
+	last := time.Unix(endTime, 0)
+	first := time.Unix(startTime, 0)
+	for day := time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, time.Local); !day.After(last); day = day.AddDate(0, 0, 1) {
+		t := day.Unix()
 		if item, ok := m[t]; ok {
 			lst = append(lst, item)
 			continue

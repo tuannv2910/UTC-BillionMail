@@ -1,4 +1,285 @@
 {
+	"sendLimits": {
+		"deleteContent": "移除 {domain} 的发送限额？",
+		"deleteTitle": "移除限额",
+		"unlimited": "不限",
+		"dayUsage": "今天 (UTC)",
+		"hourUsage": "本小时",
+		"zero": "0 表示不限制。时间窗口在整点和 UTC 零点重置。",
+		"daily": "每天",
+		"hourly": "每小时",
+		"domain": "发信域名",
+		"intro": "限制每个发信域名每小时、每天由 BillionMail 发送的邮件数量（营销任务、发送 API 和自动化）。营销任务会等待下一个时间窗口，API 和自动化邮件保持排队。",
+		"edit": "编辑限额",
+		"add": "添加限额"
+	},
+	"apiKeys": {
+		"deleteContent": "吊销「{name}」？使用该密钥的系统将立即失效。",
+		"deleteTitle": "吊销 API 密钥",
+		"copyOnce": "请立即复制此密钥。出于安全考虑，密钥仅以哈希形式保存，之后不会再显示。",
+		"active": "启用",
+		"lastUsed": "最近使用",
+		"never": "永不过期",
+		"expires": "过期时间",
+		"rateLimit": "每分钟请求数",
+		"owner": "账号",
+		"name": "名称",
+		"docs": "API 文档：",
+		"intro": "API 密钥允许其他系统调用 BillionMail API（联系人、分组、模板、营销任务、邮箱、域名等）。密钥拥有创建它的账号的权限，且不能管理用户或其他密钥。",
+		"saving": "正在保存...",
+		"add": "创建 API 密钥"
+	},
+	"automation": {
+		"events": {
+			"webhook_test": "测试",
+			"contact_unsubscribed": "退订",
+			"email_received": "收到邮件",
+			"email_complained": "投诉",
+			"email_clicked": "点击",
+			"email_opened": "打开",
+			"email_deferred": "延迟",
+			"email_bounced": "退信",
+			"email_delivered": "已送达"
+		},
+		"delivery": {
+			"failed": "失败",
+			"sent": "已投递",
+			"pending": "待投递"
+		},
+		"webhook": {
+			"deleteContent": "删除「{name}」及其投递记录？",
+			"deleteTitle": "删除 Webhook",
+			"retry": "重试",
+			"payload": "内容 / 错误",
+			"attempts": "尝试次数",
+			"event": "事件",
+			"deliveries": "「{name}」的投递记录",
+			"testing": "正在发送测试事件...",
+			"copySecret": "复制密钥",
+			"history": "投递记录",
+			"lastResult": "最近投递",
+			"off": "关",
+			"on": "开",
+			"active": "启用",
+			"signHelp": "使用 X-BillionMail-Signature = \"sha256=\" + HMAC-SHA256(密钥, X-BillionMail-Timestamp + \".\" + 请求体) 校验请求。",
+			"secretKeep": "留空保持当前密钥",
+			"secretAuto": "留空自动生成",
+			"secret": "签名密钥",
+			"allEvents": "全部事件",
+			"eventsHelp": "不勾选则接收全部事件。",
+			"events": "事件",
+			"url": "URL",
+			"name": "名称",
+			"intro": "以签名 JSON POST 请求将邮件事件（送达、退信、打开、点击、退订、收信）推送到您的系统、n8n 或 CRM。失败的请求会在约 8 小时内重试。",
+			"edit": "编辑 Webhook",
+			"add": "添加 Webhook"
+		},
+		"runStatus": {
+			"failed": "失败",
+			"stopped": "已退出",
+			"done": "已完成",
+			"waiting": "进行中"
+		},
+		"runs": {
+			"time": "时间",
+			"error": "最近错误",
+			"next": "下一步时间",
+			"sent": "已发送",
+			"progress": "步骤",
+			"status": "状态",
+			"contact": "联系人",
+			"all": "全部状态",
+			"search": "搜索邮箱",
+			"title": "「{name}」中的联系人"
+		},
+		"unit": {
+			"days": "天",
+			"hours": "小时",
+			"minutes": "分钟"
+		},
+		"condition": {
+			"not_clicked": "上一封邮件中的链接未点击",
+			"clicked": "上一封邮件中的链接已点击",
+			"not_opened": "上一封邮件未打开",
+			"opened": "上一封邮件已打开",
+			"none": "始终发送"
+		},
+		"step": {
+			"condition": "发送条件",
+			"fullName": "发件人名称",
+			"sender": "发件人",
+			"subject": "主题",
+			"template": "模板",
+			"send": "发送邮件",
+			"wait": "等待"
+		},
+		"trigger": {
+			"clicked": "联系人点击营销邮件链接",
+			"opened": "联系人打开营销邮件",
+			"tag_added": "联系人被添加标签",
+			"contact_added": "联系人加入分组"
+		},
+		"flow": {
+			"deleteContent": "删除「{name}」？流程中等待的联系人将不再收到后续邮件。",
+			"deleteTitle": "删除流程",
+			"enrolled": "已加入 {count} 个联系人",
+			"enrollContent": "将触发分组或标签中的所有现有联系人加入「{name}」？已在流程中的联系人会被跳过。",
+			"enrollTitle": "加入现有联系人",
+			"enroll": "加入现有联系人",
+			"contacts": "联系人",
+			"emailsSent": "已发送",
+			"stoppedFailed": "退出 / 失败",
+			"stepCount": "{count} 个步骤",
+			"active": "启用",
+			"intro": "自动发送邮件：新订阅者的欢迎系列、添加标签后的跟进，或向打开/点击过某个营销任务的人发送后续邮件。",
+			"help": "每个联系人只会进入流程一次。退订或退信的联系人会自动退出流程。新流程默认暂停，需手动开启。",
+			"steps": "步骤",
+			"campaign": "营销任务",
+			"tag": "标签",
+			"group": "联系人分组",
+			"trigger": "触发条件",
+			"name": "名称",
+			"edit": "编辑流程",
+			"add": "创建流程"
+		},
+		"api": {
+			"saving": "正在保存..."
+		},
+		"tabs": {
+			"webhooks": "Webhooks",
+			"flows": "自动化流程"
+		}
+	},
+	"portal": {
+		"forward": {
+			"help": "每封邮件都会在本邮箱保留一份副本，最多 10 个地址。",
+			"to": "转发到",
+			"enable": "启用转发",
+			"tab": "邮件转发"
+		},
+		"autoReply": {
+			"help": "每位发件人在间隔内最多收到一次回复，被标记为垃圾邮件的邮件不会回复。",
+			"days": "每位发件人回复间隔（天）",
+			"end": "结束日期",
+			"start": "开始日期",
+			"body": "回复内容",
+			"subjectHint": "留空则使用 \"Auto: <原主题>\"",
+			"subject": "主题",
+			"enable": "启用自动回复",
+			"tab": "自动回复"
+		},
+		"sessionExpired": "会话已过期，请重新登录",
+		"passwordRule": "至少 8 位，需包含大写字母、小写字母和数字。",
+		"passwordChanged": "密码已修改",
+		"saved": "已保存",
+		"storage": "已用空间",
+		"openWebmail": "打开网页邮箱",
+		"signOut": "退出",
+		"signIn": "登录",
+		"password": "密码",
+		"email": "邮箱地址",
+		"subtitle": "使用邮箱地址和邮箱密码登录",
+		"title": "邮箱自助服务"
+	},
+	"reports": {
+		"columns": {
+			"details": "服务器响应",
+			"clicks": "点击",
+			"opens": "打开",
+			"status": "状态",
+			"noCampaign": "API / 其他",
+			"campaign": "任务",
+			"recipient": "收件人",
+			"time": "时间"
+		},
+		"status": {
+			"complained": "投诉",
+			"clicked": "已点击",
+			"not_opened": "未打开",
+			"opened": "已打开",
+			"deferred": "延迟",
+			"bounced": "退信",
+			"sent": "已送达"
+		},
+		"summary": {
+			"total": "发送总数"
+		},
+		"filter": {
+			"recipient": "收件人邮箱",
+			"allCampaigns": "全部任务"
+		},
+		"exporting": "正在导出，请稍候..."
+	},
+	"users": {
+		"password": {
+			"signInAgain": "密码已修改，请使用新密码重新登录。",
+			"mismatch": "两次输入的密码不一致",
+			"confirm": "确认新密码",
+			"currentRequired": "请输入当前密码",
+			"current": "当前密码",
+			"change": "修改密码"
+		},
+		"modules": {
+			"users": "用户",
+			"settings": "设置",
+			"logs": "日志",
+			"automation": "自动化",
+			"reports": "报表",
+			"smtp": "SMTP 中继",
+			"mailboxes": "邮箱",
+			"domains": "域名",
+			"contacts": "联系人",
+			"marketing": "邮件营销、模板、发送 API",
+			"overview": "概览",
+			"all": "全部页面"
+		},
+		"role": {
+			"deleteContent": "确定删除角色 \"{name}\" 吗？仍分配给用户的角色无法删除。",
+			"deleteTitle": "删除角色",
+			"help": "admin 角色拥有全部权限，且只有它可以管理用户。其他角色只能看到所选页面；“只读”角色不能新增、修改或删除任何内容。",
+			"builtin": "内置",
+			"users": "用户数",
+			"readWrite": "读写",
+			"readOnly": "只读",
+			"access": "权限",
+			"modulesRequired": "请至少选择一个页面",
+			"modules": "可访问页面",
+			"description": "描述",
+			"nameHint": "2-32 个字符：字母、数字、横线或下划线",
+			"name": "角色",
+			"edit": "编辑角色",
+			"add": "添加角色"
+		},
+		"user": {
+			"deleteContent": "确定删除用户 \"{name}\" 吗？此操作不可恢复。",
+			"deleteTitle": "删除用户",
+			"resetPasswordFor": "重置 {name} 的密码",
+			"resetPassword": "重置密码",
+			"lastLogin": "最后登录",
+			"disabled": "已禁用",
+			"active": "启用",
+			"status": "状态",
+			"roleRequired": "请至少选择一个角色",
+			"roles": "角色",
+			"passwordHint": "至少 8 个字符",
+			"newPassword": "新密码",
+			"password": "密码",
+			"emailInvalid": "邮箱格式不正确",
+			"email": "邮箱",
+			"usernameHint": "3-32 个字符：字母、数字、点、横线或下划线",
+			"username": "用户名",
+			"searchPlaceholder": "搜索用户名或邮箱",
+			"edit": "编辑用户",
+			"add": "添加用户"
+		},
+		"api": {
+			"saving": "正在保存，请稍候..."
+		},
+		"tabs": {
+			"roles": "角色",
+			"users": "用户"
+		}
+	},
 	"common": {
 		"all": {
 			"text": "全部",
@@ -58,6 +339,7 @@
 	},
 	"components": {
 		"tableHelp": {
+			"noData": "暂无数据",
 			"text1": "有问题或建议可提{issues}，也可在Github给我们{star}，",
 			"text2": "我们高度重视您的积极参与，谢谢。"
 		},
@@ -90,6 +372,15 @@
 			"invalidUrl": "无效的URL"
 		},
 		"menu": {
+			"sendQueue": "发送队列",
+			"aiModel": "AI 模型",
+			"tags": "标签",
+			"suspendList": "暂停列表",
+			"sendLimits": "发送限额",
+			"apiKeys": "API 密钥",
+			"automation": "自动化",
+			"reports": "报表",
+			"users": "用户",
 			"blacklist": "黑名单",
 			"overview": "概览",
 			"market": "邮件营销",
@@ -258,6 +549,11 @@
 	},
 	"market": {
 		"task": {
+			"failure": {
+				"detailsTitle": "失败详情 [{domain}]",
+				"details": "详情",
+				"title": "发送失败 [{subject}]"
+			},
 			"title": "任务",
 			"actions": {
 				"add": "添加任务",
@@ -282,6 +578,9 @@
 				"errorMsg": "错误信息"
 			},
 			"status": {
+				"doneCollecting": "已完成，正在统计结果",
+				"templateMissing": "模板已删除",
+				"paused": "已暂停",
 				"pending": "等待中",
 				"processing": "处理中",
 				"done": "已完成",
@@ -659,6 +958,7 @@
 			"useAiTools": "使用人工智能工具帮您自动生成邮件内容，提升工作您的效率",
 			"create": "创建",
 			"notices": {
+				"aiInitFailed": "初始化 AI 配置失败，请稍后重试。",
 				"domainListEmpty": "请先为BillionMail创建第一个用于发件的域名",
 				"aiConfigurationInvalid": "当前并未配置AI大模型，您无法使用AI模型创建邮件模板",
 				"invalidBrandDomain": "请先为域名创建品牌信息"
@@ -1457,6 +1757,7 @@
 		}
 	},
 	"mailbox": {
+		"portalLink": "邮箱用户可在以下地址自助修改密码、自动回复和转发：",
 		"title": "邮箱管理",
 		"actions": {
 			"add": "添加邮箱",
@@ -1938,6 +2239,13 @@
 		"pipeline": { "title": "Pipeline Status", "scraped": "Scraped", "enriching": "Enriching", "personalized": "Personalized", "queued": "Queued" }
 	},
 	"editor": {
+		"defaults": {
+			"poweredBy": "技术支持",
+			"unsubscribe": "退订",
+			"text": "文本",
+			"header": "标题",
+			"buttonText": "按钮文字"
+		},
 		"action": "操作",
 		"buttonOptions": "按钮选项",
 		"container": "容器",
@@ -2067,6 +2375,8 @@
 			"unconfirmed": "未确认"
 		},
 		"template": {
+			"editTitle": "编辑模板",
+			"addTitle": "新建模板",
 			"name": "名称",
 			"type": "类型",
 			"drag": "拖拽"

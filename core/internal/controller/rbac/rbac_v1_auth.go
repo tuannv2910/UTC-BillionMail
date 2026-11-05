@@ -185,6 +185,12 @@ func (c *ControllerV1) RefreshToken(ctx context.Context, req *v1.RefreshTokenReq
 		return
 	}
 
+	// Disabled or deleted accounts cannot renew their session.
+	if status, _, accessErr := service.AccessForAccount(ctx, claims.AccountId); accessErr != nil || status != 1 {
+		res.SetError(gerror.New("Account is disabled"))
+		return
+	}
+
 	// Get account roles from database
 	roles, roleErr := service.Account().GetAccountRoles(ctx, claims.AccountId)
 	if roleErr != nil {

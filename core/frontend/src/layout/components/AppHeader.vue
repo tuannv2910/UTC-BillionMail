@@ -33,6 +33,7 @@
 				{{ version }}
 			</n-button>
 		</div>
+		<password-modal />
 	</n-layout-header>
 </template>
 
@@ -43,6 +44,8 @@ import { useUserStore, useGlobalStore, useThemeStore } from '@/store'
 import InstanceSwitcher from './InstanceSwitcher.vue'
 import { getVersionInfo } from '@/api/modules/settings'
 import { isObject } from '@/utils'
+import { useModal } from '@/hooks/modal/useModal'
+import ChangePassword from './ChangePassword.vue'
 
 defineProps({
 	top: {
@@ -75,10 +78,19 @@ const langOptions = ref<DropdownOption[]>([])
 
 const userOptions = ref<DropdownOption[]>([
 	{
+		label: t('users.password.change'),
+		key: 'password',
+	},
+	{
 		label: t('layout.menu.logout'),
 		key: 'logout',
 	},
 ])
+
+const [PasswordModal, passwordModalApi] = useModal({
+	component: ChangePassword,
+	state: {},
+})
 
 const handleSetTheme = () => {
 	themeStore.setTheme(theme.value === 'dark' ? 'light' : 'dark')
@@ -93,6 +105,9 @@ const handleUserAction = (key: string) => {
 	switch (key) {
 		case 'logout':
 			userStore.logout()
+			break
+		case 'password':
+			passwordModalApi.open()
 			break
 	}
 }

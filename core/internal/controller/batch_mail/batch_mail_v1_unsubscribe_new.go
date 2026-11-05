@@ -27,7 +27,7 @@ func (c *ControllerV1) UnsubscribeNew(ctx context.Context, req *v1.UnsubscribeNe
 		return
 	}
 
-	g.Log().Info(ctx, "UnsubscribeNew request - Email: %s, Template: %d, Task: %d, GroupId: %d",
+	g.Log().Infof(ctx, "UnsubscribeNew request - Email: %s, Template: %d, Task: %d, GroupId: %d",
 		claims.Email, claims.TemplateId, claims.TaskId, claims.GroupId)
 
 	if claims.Email == "" {
@@ -46,7 +46,7 @@ func (c *ControllerV1) UnsubscribeNew(ctx context.Context, req *v1.UnsubscribeNe
 		Where("id", claims.GroupId).
 		Scan(&groupInfo)
 	if err != nil {
-		g.Log().Error(ctx, "Failed to get group info: %v", err)
+		g.Log().Errorf(ctx, "Failed to get group info: %v", err)
 		res.SetError(gerror.New(public.LangCtx(ctx, "Failed to get group information")))
 		return
 	}
@@ -68,13 +68,13 @@ func (c *ControllerV1) UnsubscribeNew(ctx context.Context, req *v1.UnsubscribeNe
 			Update()
 
 		if err != nil {
-			g.Log().Error(ctx, "Failed to update contact status: %v", err)
+			g.Log().Errorf(ctx, "Failed to update contact status: %v", err)
 			return err
 		}
 
 		affected, _ := result.RowsAffected()
 		if affected == 0 {
-			g.Log().Warning(ctx, "No contact record found for email: %s in group: %d", claims.Email, claims.GroupId)
+			g.Log().Warningf(ctx, "No contact record found for email: %s in group: %d", claims.Email, claims.GroupId)
 		}
 
 		_, err = tx.Model("unsubscribe_records").InsertIgnore(g.Map{
@@ -86,7 +86,7 @@ func (c *ControllerV1) UnsubscribeNew(ctx context.Context, req *v1.UnsubscribeNe
 		})
 
 		if err != nil {
-			g.Log().Error(ctx, "Failed to record unsubscribe: %v", err)
+			g.Log().Errorf(ctx, "Failed to record unsubscribe: %v", err)
 			return err
 		}
 

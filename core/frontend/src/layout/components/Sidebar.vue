@@ -48,7 +48,7 @@ import { VNodeChild } from 'vue'
 import { MenuOption } from 'naive-ui'
 import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
-import { useMenuStore, useGlobalStore, useUserStore } from '@/store'
+import { useMenuStore, useGlobalStore, useUserStore, useAccessStore } from '@/store'
 import { menuList } from '@/router/router'
 
 const { t } = useI18n()
@@ -59,6 +59,8 @@ const menuStore = useMenuStore()
 const userStore = useUserStore()
 const globalStore = useGlobalStore()
 
+const accessStore = useAccessStore()
+
 const { isCollapse } = storeToRefs(globalStore)
 
 // 当前菜单名称
@@ -68,7 +70,9 @@ const activeMenuKey = computed(() => {
 
 // 路由菜单
 const routerMenus = computed(() => {
-	return menuStore.menuList.filter(route => route.meta && !route.meta.hidden)
+	return menuStore.menuList.filter(
+		route => route.meta && !route.meta.hidden && accessStore.can(String(route.meta.key || ''))
+	)
 })
 
 // 导航菜单选项
@@ -117,6 +121,9 @@ const iconMap: Record<string, VNodeChild> = {
 	template: <i class="i-mdi-settings-outline"></i>,
 	logs: <i class="i-icon-park-outline:log"></i>,
 	'video-outreach': <i class="i-mdi-video-outline"></i>,
+	users: <i class="i-mdi-account-key-outline"></i>,
+	reports: <i class="i-mdi-chart-box-outline"></i>,
+	automation: <i class="i-mdi-robot-outline"></i>,
 	logout: <i class="i-mdi-logout"></i>,
 }
 

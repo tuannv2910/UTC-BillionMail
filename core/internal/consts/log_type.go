@@ -26,6 +26,10 @@ var (
 		Login             string
 		PostfixQueue      string
 		Tag               string
+		Users             string
+		Automation        string
+		ApiKey            string
+		MailboxPortal     string
 	}{
 		Task:              "Email Marketing Task",
 		Template:          "Email Template",
@@ -46,6 +50,10 @@ var (
 		Login:             "Login",
 		PostfixQueue:      "Postfix Queue",
 		Tag:               "Contacts-Tag",
+		Users:             "Settings-Users",
+		Automation:        "Automation",
+		ApiKey:            "Settings-API Keys",
+		MailboxPortal:     "Mailbox Self-service",
 	}
 )
 var (

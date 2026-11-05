@@ -7,6 +7,7 @@ import (
 	"billionmail-core/internal/service/public"
 	"context"
 	"strings"
+	"time"
 
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
@@ -84,7 +85,7 @@ func (c *ControllerV1) UpdateTaskInfo(ctx context.Context, req *v1.UpdateTaskInf
 		updateData["send_interval"] = batch_mail.NormalizeSendInterval(*req.SendInterval)
 	}
 	if req.StartTime > 0 {
-		updateData["start_time"] = req.StartTime
+		updateData["start_time"] = batch_mail.ClampStartTime(int64(req.StartTime), time.Now().Unix())
 	}
 
 	if len(req.TagIds) > 0 {

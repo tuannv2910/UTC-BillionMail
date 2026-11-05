@@ -21,7 +21,12 @@
 				<n-input v-model:value="form.full_name"> </n-input>
 			</n-form-item>
 			<n-form-item :label="t('mailbox.form.password')" path="password">
-				<n-input v-model:value="form.password" :placeholder="t('mailbox.form.passwordPlaceholder')">
+				<n-input
+					v-model:value="form.password"
+					type="password"
+					show-password-on="click"
+					:input-props="{ autocomplete: 'new-password' }"
+					:placeholder="t('mailbox.form.passwordPlaceholder')">
 				</n-input>
 			</n-form-item>
 			<n-form-item :label="t('ui.mailbox.quotaLimit')">
@@ -132,8 +137,14 @@ const rules: FormRules = {
 	},
 }
 
+// The display name follows the local part only until the user types a name of their own
+// last value copied from the local part (v-model has already updated form.local_part here)
+let syncedName = ''
 const onUpdateLocalPart = (val: string) => {
-	form.full_name = val
+	if (form.full_name === '' || form.full_name === syncedName) {
+		form.full_name = val
+		syncedName = val
+	}
 }
 
 /**
@@ -185,6 +196,7 @@ const [Modal, modalApi] = useModal({
 				form.unit = quotaUnit
 			}
 		} else {
+			syncedName = ''
 			form.full_name = ''
 			form.local_part = ''
 			form.domain = null

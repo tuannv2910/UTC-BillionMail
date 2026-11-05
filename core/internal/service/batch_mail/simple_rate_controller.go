@@ -41,7 +41,7 @@ func NewSimpleRateController(maxPerMinute int) *SimpleRateController {
 		burstLimit = 10
 	}
 
-	g.Log().Debug(context.Background(), "create rate controller: %d per minute, wait time %v, burst limit %d",
+	g.Log().Debugf(context.Background(), "create rate controller: %d per minute, wait time %v, burst limit %d",
 		maxPerMinute, waitTime, burstLimit)
 
 	return &SimpleRateController{
@@ -162,11 +162,11 @@ func (r *SimpleRateController) AdjustRate() {
 	if projectedRate > targetRate*1.2 {
 		// send too fast, increase wait time
 		r.waitTime = time.Duration(float64(r.waitTime) * 1)
-		g.Log().Debug(context.Background(), "send rate too high (%.2f/minute), increase wait time to %v", projectedRate, r.waitTime)
+		g.Log().Debugf(context.Background(), "send rate too high (%.2f/minute), increase wait time to %v", projectedRate, r.waitTime)
 	} else if projectedRate < targetRate*0.8 {
 		// send too slow, reduce wait time (increase 20%)
 		r.waitTime = time.Duration(float64(r.waitTime) * 0.8)
-		g.Log().Debug(context.Background(), "send rate too low (%.2f/minute), reduce wait time to %v", projectedRate, r.waitTime)
+		g.Log().Debugf(context.Background(), "send rate too low (%.2f/minute), reduce wait time to %v", projectedRate, r.waitTime)
 	}
 
 	// set min wait time, prevent too fast send

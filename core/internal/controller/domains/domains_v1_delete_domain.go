@@ -27,6 +27,6 @@ func (c *ControllerV1) DeleteDomain(ctx context.Context, req *v1.DeleteDomainReq
 		Log:  "Delete domain :" + req.Domain + " successfully",
 	})
 
-	res.SetSuccess("Domain deleted successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Domain deleted successfully"))
 	return
 }

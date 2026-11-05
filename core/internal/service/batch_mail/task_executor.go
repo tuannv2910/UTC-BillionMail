@@ -6,8 +6,10 @@ import (
 	"billionmail-core/internal/service/mail_service"
 	"billionmail-core/internal/service/maillog_stat"
 	"billionmail-core/internal/service/public"
+	"billionmail-core/internal/service/send_limit"
 	"billionmail-core/internal/service/warmup"
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"regexp"
@@ -102,7 +104,7 @@ func ProcessEmailTasks(ctx context.Context) {
 		Scan(&tasks)
 
 	if err != nil {
-		g.Log().Error(ctx, "Failed to get pending email tasks: %v", err)
+		g.Log().Errorf(ctx, "Failed to get pending email tasks: %v", err)
 		return
 	}
 
@@ -110,7 +112,7 @@ func ProcessEmailTasks(ctx context.Context) {
 		return
 	}
 
-	//g.Log().Debug(ctx, "Found %d pending email tasks", len(tasks))
+	//g.Log().Debugf(ctx, "Found %d pending email tasks", len(tasks))
 
 	// process each task
 	for _, task := range tasks {
@@ -128,7 +130,7 @@ func ProcessEmailTasks(ctx context.Context) {
 		// start task processing
 		go func(taskId int) {
 			if err := executor.ProcessTask(newCtx); err != nil {
-				g.Log().Error(newCtx, "Error processing task %d: %v", taskId, err)
+				g.Log().Errorf(newCtx, "Error processing task %d: %v", taskId, err)
 			}
 		}(task.Id)
 	}
@@ -233,7 +235,7 @@ func (e *TaskExecutor) ProcessTask(ctx context.Context) error {
 	// get task id
 	taskId, err := e.getTaskIdFromContext(ctx)
 	if err != nil {
-		g.Log().Error(ctx, "failed to get task id: %v", err)
+		g.Log().Errorf(ctx, "failed to get task id: %v", err)
 		return err
 	}
 
@@ -276,8 +278,12 @@ func (e *TaskExecutor) ProcessTask(ctx context.Context) error {
 
 	// get template info
 	template, err := e.getTemplateInfo(ctx, task.TemplateId)
+	if errors.Is(err, errTemplateNotFound) {
+		// the template was deleted: pause the campaign once instead of retrying every few seconds
+		return SuspendTask(ctx, taskId, fmt.Sprintf("template %d of campaign %q no longer exists", task.TemplateId, TaskDisplayName(task.TaskName, task.Subject)))
+	}
 	if err != nil {
-		g.Log().Error(ctx, "failed to get template: %v", err)
+		g.Log().Errorf(ctx, "failed to get template: %v", err)
 		return fmt.Errorf("failed to get template: %w", err)
 	}
 
@@ -291,19 +297,19 @@ func (e *TaskExecutor) ProcessTask(ctx context.Context) error {
 	}
 
 	// detailed record thread parameters
-	g.Log().Info(ctx, "task %d: create worker pool, size: %d", task.Id, poolSize)
+	g.Log().Infof(ctx, "task %d: create worker pool, size: %d", task.Id, poolSize)
 
 	// increase worker pool options, improve efficiency
 	e.pool, err = ants.NewPool(poolSize,
 		ants.WithPreAlloc(true),
 		ants.WithPanicHandler(func(p interface{}) {
-			g.Log().Error(ctx, "Worker panic: %v", p)
+			g.Log().Errorf(ctx, "Worker panic: %v", p)
 		}),
 		ants.WithMaxBlockingTasks(poolSize*100), // allow more waiting tasks
 		ants.WithNonblocking(false))             // blocking submit can improve stability
 
 	if err != nil {
-		g.Log().Error(ctx, "failed to create worker pool: %v", err)
+		g.Log().Errorf(ctx, "failed to create worker pool: %v", err)
 		return fmt.Errorf("failed to create worker pool: %w", err)
 	}
 
@@ -312,14 +318,14 @@ func (e *TaskExecutor) ProcessTask(ctx context.Context) error {
 	// update task status to running
 	if task.TaskProcess == 0 {
 		if err := UpdateTaskProcessStatus(ctx, task.Id, 1); err != nil {
-			g.Log().Error(ctx, "failed to update task status: %v", err)
+			g.Log().Errorf(ctx, "failed to update task status: %v", err)
 			return fmt.Errorf("failed to update task status: %w", err)
 		}
 	}
 
 	// start time
 	startTime := time.Now()
-	//g.Log().Info(ctx, "task %d: start processing, start time: %s", task.Id, startTime.Format("2006-01-02 15:04:05"))
+	//g.Log().Infof(ctx, "task %d: start processing, start time: %s", task.Id, startTime.Format("2006-01-02 15:04:05"))
 
 	// process task
 	// processErr is propagated after the completion check so callers can
@@ -515,7 +521,7 @@ func (e *TaskExecutor) ResumeTask(taskId int) error {
 		return fmt.Errorf("failed to update task resume status: %w", err)
 	}
 
-	g.Log().Info(context.Background(), "Task %d resumed successfully with updated config", taskId)
+	g.Log().Infof(context.Background(), "Task %d resumed successfully with updated config", taskId)
 	return nil
 }
 
@@ -535,7 +541,7 @@ func (e *TaskExecutor) configureRateController(task *entity.EmailTask) {
 	if maxPerMinute <= 0 {
 		maxPerMinute = 1000
 	}
-	g.Log().Info(context.Background(), "task %d: initialize send rate - max %d emails per minute, threads: %d",
+	g.Log().Infof(context.Background(), "task %d: initialize send rate - max %d emails per minute, threads: %d",
 		task.Id, maxPerMinute, task.Threads)
 	e.rateController = NewSimpleRateController(maxPerMinute)
 
@@ -631,7 +637,7 @@ func (e *TaskExecutor) processTaskRecipients(ctx context.Context, task *entity.E
 
 		// check pause status
 		if e.isPaused.Load() {
-			g.Log().Debug(ctx, "Task %d is paused, waiting for resume signal", task.Id)
+			g.Log().Debugf(ctx, "Task %d is paused, waiting for resume signal", task.Id)
 
 			// wait for resume signal
 			select {
@@ -669,7 +675,7 @@ func (e *TaskExecutor) processTaskRecipients(ctx context.Context, task *entity.E
 		}
 
 		// record batch size
-		//g.Log().Debug(ctx, "task %d: got %d recipients to send", task.Id, len(recipients))
+		//g.Log().Debugf(ctx, "task %d: got %d recipients to send", task.Id, len(recipients))
 
 		// update last id
 		lastId = recipients[len(recipients)-1].Id
@@ -684,9 +690,9 @@ func (e *TaskExecutor) processTaskRecipients(ctx context.Context, task *entity.E
 	}
 
 	// wait for all tasks to complete
-	//g.Log().Info(ctx, "task %d: all recipients processed, waiting for remaining send tasks to complete...", task.Id)
+	//g.Log().Infof(ctx, "task %d: all recipients processed, waiting for remaining send tasks to complete...", task.Id)
 	e.wg.Wait()
-	g.Log().Info(ctx, "task %d: all send tasks completed", task.Id)
+	g.Log().Infof(ctx, "task %d: all send tasks completed", task.Id)
 	return nil
 }
 
@@ -717,7 +723,7 @@ func (e *TaskExecutor) getNextRecipientBatch(ctx context.Context, taskId, lastId
 		Update()
 
 	if err != nil {
-		g.Log().Error(ctx, "Failed to mark recipients as fetched: %v", err)
+		g.Log().Errorf(ctx, "Failed to mark recipients as fetched: %v", err)
 		return nil, err
 	}
 
@@ -782,6 +788,12 @@ func (e *TaskExecutor) processRecipientBatch(ctx context.Context, task *entity.E
 		default:
 		}
 
+		// per-domain hourly/daily cap: wait for the next window instead of failing
+		if err := send_limit.Wait(ctx, task.Addresser, 30*time.Second); err != nil {
+			safeClose()
+			return err
+		}
+
 		// wait for rate control
 		if err := e.rateController.Wait(ctx); err != nil {
 			if errors.Is(err, context.Canceled) {
@@ -806,7 +818,7 @@ func (e *TaskExecutor) processRecipientBatch(ctx context.Context, task *entity.E
 					updates[recipient.Id] = waits * 2
 				}
 				// rate limit exceeded, skip this recipient
-				g.Log().Debug(ctx, "Rate limit exceeded for recipient %d, wait for %d seconds after retry, skipping", recipient.Id, waits)
+				g.Log().Debugf(ctx, "Rate limit exceeded for recipient %d, wait for %d seconds after retry, skipping", recipient.Id, waits)
 				continue
 			}
 		}
@@ -845,7 +857,7 @@ func (e *TaskExecutor) processRecipientBatch(ctx context.Context, task *entity.E
 				e.failedCount.Add(1)
 				failures := e.consecutiveFailures.Add(1)
 				if failures >= CircuitBreakerThreshold {
-					g.Log().Warning(ctx, "circuit breaker tripped: %d consecutive failures, pausing task", failures)
+					g.Log().Warningf(ctx, "circuit breaker tripped: %d consecutive failures, pausing task", failures)
 					e.isPaused.Store(true)
 				}
 			}
@@ -973,7 +985,7 @@ func (e *TaskExecutor) processSendResults(ctx context.Context, resultChan <-chan
 					Update()
 
 				if err != nil {
-					g.Log().Error(ctx, "batch update recipient status failed: %v", err)
+					g.Log().Errorf(ctx, "batch update recipient status failed: %v", err)
 				} else {
 					// step 2: update each recipient's message ID
 					for id, messageID := range messageIds {
@@ -985,11 +997,11 @@ func (e *TaskExecutor) processSendResults(ctx context.Context, resultChan <-chan
 							Update()
 
 						if err != nil {
-							g.Log().Error(ctx, "update recipient(ID:%d) message ID failed: %v", id, err)
+							g.Log().Errorf(ctx, "update recipient(ID:%d) message ID failed: %v", id, err)
 						}
 					}
 
-					g.Log().Debug(ctx, "successfully batch updated %d recipient status", len(successResults))
+					g.Log().Debugf(ctx, "successfully batch updated %d recipient status", len(successResults))
 				}
 			}
 
@@ -1009,9 +1021,9 @@ func (e *TaskExecutor) processSendResults(ctx context.Context, resultChan <-chan
 				Update()
 
 			if err != nil {
-				g.Log().Error(ctx, "batch update failed recipients status failed: %v", err)
+				g.Log().Errorf(ctx, "batch update failed recipients status failed: %v", err)
 			} else {
-				g.Log().Warning(ctx, "marked %d recipients as failed (is_sent=3)", len(failedIDs))
+				g.Log().Warningf(ctx, "marked %d recipients as failed (is_sent=3)", len(failedIDs))
 			}
 
 			failedIDs = failedIDs[:0]
@@ -1054,6 +1066,9 @@ func (e *TaskExecutor) processSendResults(ctx context.Context, resultChan <-chan
 	}
 }
 
+// errTemplateNotFound means the campaign's template was deleted.
+var errTemplateNotFound = errors.New("template not found")
+
 // getTemplateInfo get template info
 func (e *TaskExecutor) getTemplateInfo(ctx context.Context, templateId int) (*entity.EmailTemplate, error) {
 	var template entity.EmailTemplate
@@ -1062,12 +1077,15 @@ func (e *TaskExecutor) getTemplateInfo(ctx context.Context, templateId int) (*en
 		Where("id", templateId).
 		Scan(&template)
 
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("template %d: %w", templateId, errTemplateNotFound)
+	}
 	if err != nil {
 		return nil, err
 	}
 
 	if template.Id == 0 {
-		return nil, fmt.Errorf("template %d not found", templateId)
+		return nil, fmt.Errorf("template %d: %w", templateId, errTemplateNotFound)
 	}
 
 	return &template, nil
@@ -1104,20 +1122,20 @@ func (e *TaskExecutor) personalizeEmail(ctx context.Context, content string, tas
 		q = q.Where("group_id", task.GroupId)
 	}
 	if err := q.OrderDesc("create_time").Limit(1).Scan(&contact); err != nil {
-		g.Log().Error(ctx, "get contact info failed: %v", err)
+		g.Log().Errorf(ctx, "get contact info failed: %v", err)
 	}
 
 	// If no records are found or the grouping does not match, revert to retrieving only the latest record based on the email address.
 	if contact.Id == 0 {
 		if err := g.DB().Model("bm_contacts").Where("email", recipient.Recipient).OrderDesc("create_time").Limit(1).Scan(&contact); err != nil {
-			g.Log().Error(ctx, "fallback get contact by email failed: %v", err)
+			g.Log().Errorf(ctx, "fallback get contact by email failed: %v", err)
 		}
 	}
 
 	var emailtask entity.EmailTask
 	err := g.DB().Model("email_tasks").Where("id", task.Id).Scan(&emailtask)
 	if err != nil {
-		g.Log().Error(ctx, "get task info failed: %v", err)
+		g.Log().Errorf(ctx, "get task info failed: %v", err)
 		emailtask = *task
 	}
 
@@ -1138,7 +1156,7 @@ func (e *TaskExecutor) personalizeEmail(ctx context.Context, content string, tas
 			contactGroupId,
 		)
 		if err != nil {
-			g.Log().Error(ctx, "generate unsubscribe JWT failed: %v", err)
+			g.Log().Errorf(ctx, "generate unsubscribe JWT failed: %v", err)
 			jwtToken = ""
 		}
 
@@ -1159,28 +1177,28 @@ func (e *TaskExecutor) personalizeEmail(ctx context.Context, content string, tas
 		// render email content
 		renderedContent, err = engine.RenderEmailTemplate(ctx, content, &contact, &emailtask, unsubscribeJumpURL)
 		if err != nil {
-			g.Log().Error(ctx, "render email content failed: %v", err)
+			g.Log().Errorf(ctx, "render email content failed: %v", err)
 			renderedContent = content
 		}
 
 		// render email subject
 		renderedSubject, err = engine.RenderEmailTemplate(ctx, emailtask.Subject, &contact, &emailtask, unsubscribeJumpURL)
 		if err != nil {
-			g.Log().Error(ctx, "render email subject failed: %v", err)
+			g.Log().Errorf(ctx, "render email subject failed: %v", err)
 			renderedSubject = emailtask.Subject
 		}
 	} else {
 		// if unsubscribe is not enabled, render email content
 		renderedContent, err = engine.RenderEmailTemplate(ctx, content, &contact, &emailtask, "")
 		if err != nil {
-			g.Log().Error(ctx, "render email content failed: %v", err)
+			g.Log().Errorf(ctx, "render email content failed: %v", err)
 			renderedContent = content
 		}
 
 		// render email subject
 		renderedSubject, err = engine.RenderEmailTemplate(ctx, emailtask.Subject, &contact, &emailtask, "")
 		if err != nil {
-			g.Log().Error(ctx, "render email subject failed: %v", err)
+			g.Log().Errorf(ctx, "render email subject failed: %v", err)
 			renderedSubject = emailtask.Subject
 		}
 	}
@@ -1222,7 +1240,7 @@ func (e *TaskExecutor) sendEmail(ctx context.Context, task *entity.EmailTask, re
 
 	sender, err := mail_service.NewEmailSenderWithLocal(currentTask.Addresser)
 	if err != nil {
-		g.Log().Error(ctx, "create email sender failed: %v", err)
+		g.Log().Errorf(ctx, "create email sender failed: %v", err)
 		return &SendResult{
 			RecipientID: recipient.Id,
 			Success:     false,
@@ -1264,7 +1282,7 @@ func (e *TaskExecutor) sendEmail(ctx context.Context, task *entity.EmailTask, re
 	// send email
 	err = sender.Send(message, []string{recipient.Recipient})
 	if err != nil {
-		g.Log().Error(ctx, "send email to %s failed: %v", recipient.Recipient, err)
+		g.Log().Errorf(ctx, "send email to %s failed: %v", recipient.Recipient, err)
 		return &SendResult{
 			RecipientID: recipient.Id,
 			Success:     false,
@@ -1299,7 +1317,7 @@ func (e *TaskExecutor) sendEmailMock(ctx context.Context, task *entity.EmailTask
 
 	sender, err := mail_service.NewEmailSenderWithLocal(task.Addresser)
 	if err != nil {
-		g.Log().Error(ctx, "Failed to create email sender: %v", err)
+		g.Log().Errorf(ctx, "Failed to create email sender: %v", err)
 		return &SendResult{
 			RecipientID: recipient.Id,
 			Success:     false,
@@ -1536,13 +1554,13 @@ func (e *TaskExecutor) UpdateTaskThreads(taskId int, threads int) error {
 			newPool, err := ants.NewPool(newThreads,
 				ants.WithPreAlloc(true),
 				ants.WithPanicHandler(func(p interface{}) {
-					g.Log().Error(context.Background(), "Worker panic: %v", p)
+					g.Log().Errorf(context.Background(), "Worker panic: %v", p)
 				}),
 				ants.WithMaxBlockingTasks(newThreads*200),
 				ants.WithNonblocking(false))
 
 			if err != nil {
-				g.Log().Error(context.Background(), "task %d: create new pool failed: %v", taskId, err)
+				g.Log().Errorf(context.Background(), "task %d: create new pool failed: %v", taskId, err)
 				// even if creating new pool failed, we will still update rate controller
 			} else {
 				// get old pool reference

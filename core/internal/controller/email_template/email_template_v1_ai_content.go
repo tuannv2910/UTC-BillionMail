@@ -7,6 +7,7 @@ import (
 	"billionmail-core/internal/service/public"
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
@@ -92,6 +93,8 @@ func aiErrorMessage(ctx context.Context, err error) string {
 		return public.LangCtx(ctx, "The AI model returned an unexpected answer, please try again or choose another model")
 	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
 		return public.LangCtx(ctx, "The AI model took too long to respond, please try again")
+	case strings.Contains(strings.ToLower(err.Error()), "not a chat model"):
+		return public.LangCtx(ctx, "The selected AI model cannot chat (it is a speech, image or embedding model). Choose a chat model, for example gpt-4o-mini")
 	}
 	return public.LangCtx(ctx, "AI request failed: {}", err.Error())
 }

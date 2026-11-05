@@ -22,7 +22,11 @@ func (c *ControllerV1) List(ctx context.Context, req *v1.ListReq) (res *v1.ListR
 
 func (c *ControllerV1) Models(ctx context.Context, req *v1.ModelsReq) (res *v1.ModelsRes, err error) {
 	res = &v1.ModelsRes{}
-	res.Data = askai.Models(req.SupplierName)
+	if req.ChatOnly {
+		res.Data = askai.ChatModels()
+	} else {
+		res.Data = askai.Models(req.SupplierName)
+	}
 	res.SetSuccess(public.LangCtx(ctx, "List of models retrieved successfully"))
 	return res, nil
 }

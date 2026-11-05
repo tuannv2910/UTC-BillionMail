@@ -28,7 +28,7 @@ import type { Task, TaskStatus } from '../interface'
 
 import TaskStatusDetails from './TaskStatusDetails.vue'
 
-const title = ref('Error tasks')
+const title = ref('')
 
 const loading = ref(false)
 
@@ -62,7 +62,7 @@ const columns = ref<DataTableColumns<TaskStatus>>([
 					onClick={() => {
 						handleShowDetails(row)
 					}}>
-					Details
+					{t('market.task.failure.details')}
 				</NButton>
 			)
 		},
@@ -93,7 +93,7 @@ const [Modal, modalApi] = useModal({
 			if (row) {
 				tableList.value = []
 				search.task_id = row.id
-				title.value = `Error tasks [${row.subject}]`
+				title.value = t('market.task.failure.title', { subject: row.subject })
 				getTableData()
 			}
 		} else {

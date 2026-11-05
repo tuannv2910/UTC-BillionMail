@@ -70,7 +70,7 @@ func (c *ControllerV1) GetTaskSendCount(ctx context.Context, req *v1.GetTaskSend
 		Scan(&statList)
 
 	if err != nil {
-		g.Log().Error(ctx, "Error querying statistics: %v", err)
+		g.Log().Errorf(ctx, "Error querying statistics: %v", err)
 		res.Code = 500
 		res.SetError(gerror.New(public.LangCtx(ctx, "Failed to get statistics data")))
 		return

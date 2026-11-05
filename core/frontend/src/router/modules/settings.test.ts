@@ -25,12 +25,12 @@ describe('settings route', () => {
     expect(route.name).toBe('SettingsLayout')
   })
 
-  it('first child has sub-routes for common, service, bcc, forward, ai-model, send-queue', () => {
+  it('first child has sub-routes for common, service, bcc, forward, api-keys, send-limits, ai-model, send-queue', () => {
     const settings = route.children![0]
     expect(settings.name).toBe('Settings')
     expect(settings.redirect).toBe('/settings/common')
     const subRoutes = settings.children!
-    expect(subRoutes).toHaveLength(6)
+    expect(subRoutes).toHaveLength(8)
 
     expect(subRoutes[0].path).toBe('common')
     expect(subRoutes[0].name).toBe('SettingsCommon')
@@ -44,11 +44,17 @@ describe('settings route', () => {
     expect(subRoutes[3].path).toBe('forward')
     expect(subRoutes[3].name).toBe('SettingsForward')
 
-    expect(subRoutes[4].path).toBe('ai-model')
-    expect(subRoutes[4].name).toBe('AiModel')
+    expect(subRoutes[4].path).toBe('api-keys')
+    expect(subRoutes[4].name).toBe('SettingsApiKeys')
 
-    expect(subRoutes[5].path).toBe('send-queue')
-    expect(subRoutes[5].name).toBe('SendQueue')
+    expect(subRoutes[5].path).toBe('send-limits')
+    expect(subRoutes[5].name).toBe('SettingsSendLimits')
+
+    expect(subRoutes[6].path).toBe('ai-model')
+    expect(subRoutes[6].name).toBe('AiModel')
+
+    expect(subRoutes[7].path).toBe('send-queue')
+    expect(subRoutes[7].name).toBe('SendQueue')
   })
 
   it('has rspamd route marked hidden', () => {

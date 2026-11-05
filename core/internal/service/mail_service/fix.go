@@ -37,7 +37,7 @@ endif
 		_, err = public.WriteFile(headerChecksFile, headerChecksContent)
 
 		if err != nil {
-			g.Log().Warning(ctx, "Failed to create header_checks file: %v", err)
+			g.Log().Warningf(ctx, "Failed to create header_checks file: %v", err)
 			return
 		}
 	} else {
@@ -45,7 +45,7 @@ endif
 		headerChecksContent, err = public.ReadFile(headerChecksFile)
 
 		if err != nil {
-			g.Log().Warning(ctx, "Failed to read header_checks file: %v", err)
+			g.Log().Warningf(ctx, "Failed to read header_checks file: %v", err)
 			return
 		}
 	}
@@ -56,7 +56,7 @@ endif
 		_, err = public.WriteFile(headerChecksFile, headerChecksContent)
 
 		if err != nil {
-			g.Log().Warning(ctx, "Failed to update header_checks file with Received header replacement: %v", err)
+			g.Log().Warningf(ctx, "Failed to update header_checks file with Received header replacement: %v", err)
 			return
 		}
 	}
@@ -114,7 +114,7 @@ endif
 	})
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to read Postfix main configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to read Postfix main configuration file: %v", err)
 		return
 	}
 
@@ -146,14 +146,14 @@ endif
 	_, err = public.WriteFile(consts.POSTFIX_MAIN_CONF, strings.Join(lines, ""))
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to write updated Postfix main configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to write updated Postfix main configuration file: %v", err)
 		return
 	}
 
 	dk, err := docker.NewDockerAPI()
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to create Docker API instance: %v", err)
+		g.Log().Warningf(ctx, "Failed to create Docker API instance: %v", err)
 		return
 	}
 
@@ -163,7 +163,7 @@ endif
 	_, err = dk.ExecCommandByName(ctx, consts.SERVICES.Postfix, []string{"postfix", "reload"}, "root")
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to restart Postfix container: %v", err)
+		g.Log().Warningf(ctx, "Failed to restart Postfix container: %v", err)
 		return
 	}
 }
@@ -190,7 +190,7 @@ func FixRspamdDKIMSigningConfig(ctx context.Context) {
 	})
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to read DKIM signing configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to read DKIM signing configuration file: %v", err)
 		return
 	}
 
@@ -218,14 +218,14 @@ func FixRspamdDKIMSigningConfig(ctx context.Context) {
 	_, err = public.WriteFile(public.AbsPath(filepath.Join(consts.RSPAMD_LOCAL_D_PATH, "dkim_signing.conf")), strings.Join(lines, ""))
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to write updated DKIM signing configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to write updated DKIM signing configuration file: %v", err)
 		return
 	}
 
 	dk, err := docker.NewDockerAPI()
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to create Docker API instance: %v", err)
+		g.Log().Warningf(ctx, "Failed to create Docker API instance: %v", err)
 		return
 	}
 
@@ -235,7 +235,7 @@ func FixRspamdDKIMSigningConfig(ctx context.Context) {
 	err = dk.RestartContainerByName(ctx, consts.SERVICES.Rspamd)
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to restart Rspamd container: %v", err)
+		g.Log().Warningf(ctx, "Failed to restart Rspamd container: %v", err)
 		return
 	}
 }
@@ -271,7 +271,7 @@ func FixDovecotSSLConfig(ctx context.Context) {
 	})
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to read Dovecot SSL configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to read Dovecot SSL configuration file: %v", err)
 		return
 	}
 
@@ -295,14 +295,14 @@ func FixDovecotSSLConfig(ctx context.Context) {
 	_, err = public.WriteFile(public.AbsPath(filepath.Join(consts.DOVECOT_CONF_D_PATH, "10-ssl.conf")), strings.Join(lines, ""))
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to write updated Dovecot SSL configuration file: %v", err)
+		g.Log().Warningf(ctx, "Failed to write updated Dovecot SSL configuration file: %v", err)
 		return
 	}
 
 	dk, err := docker.NewDockerAPI()
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to create Docker API instance: %v", err)
+		g.Log().Warningf(ctx, "Failed to create Docker API instance: %v", err)
 		return
 	}
 
@@ -312,7 +312,7 @@ func FixDovecotSSLConfig(ctx context.Context) {
 	err = dk.RestartContainerByName(ctx, consts.SERVICES.Dovecot)
 
 	if err != nil {
-		g.Log().Warning(ctx, "Failed to restart Dovecot container: %v", err)
+		g.Log().Warningf(ctx, "Failed to restart Dovecot container: %v", err)
 		return
 	}
 }

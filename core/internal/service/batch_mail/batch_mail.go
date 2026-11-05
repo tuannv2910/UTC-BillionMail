@@ -170,7 +170,7 @@ func CreateTask(ctx context.Context, args CreateTaskArgs) (int, error) {
 			_, err = warmup.WarmupCampaign().AssociateCampaignWithWarmup(ctx, id, serverIP)
 
 			if err != nil {
-				g.Log().Warning(ctx, "Failed to associate campaign with warmup for task ID %d: %v", id, err)
+				g.Log().Warningf(ctx, "Failed to associate campaign with warmup for task ID %d: %v", id, err)
 				err = nil
 			}
 		}
@@ -241,7 +241,7 @@ func ImportRecipients(ctx context.Context, taskId int, contacts []*entity.Contac
 		// Insert current batch
 		result, err := g.DB().Model("recipient_info").InsertIgnore(values)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to import recipient batch %d/%d for task %d: %v",
+			g.Log().Errorf(ctx, "Failed to import recipient batch %d/%d for task %d: %v",
 				i+1, totalBatches, taskId, err)
 			return fmt.Errorf("failed to import recipients (batch %d/%d): %w", i+1, totalBatches, err)
 		}
@@ -255,7 +255,7 @@ func ImportRecipients(ctx context.Context, taskId int, contacts []*entity.Contac
 		}
 	}
 
-	g.Log().Info(ctx, "Task %d: Total %d recipients imported successfully", taskId, totalImported)
+	g.Log().Infof(ctx, "Task %d: Total %d recipients imported successfully", taskId, totalImported)
 	return nil
 }
 
@@ -392,7 +392,7 @@ func GetFilteredContacts(ctx context.Context, filter ContactFilter) ([]*entity.C
 
 	err := model.Scan(&contacts)
 	if err != nil {
-		g.Log().Error(ctx, "Failed to get filtered contacts: %v", err)
+		g.Log().Errorf(ctx, "Failed to get filtered contacts: %v", err)
 		return nil, err
 	}
 
@@ -429,7 +429,7 @@ func CreateTaskWithRecipients(ctx context.Context, req *v1.CreateTaskReq, addTyp
 			"send_interval":   normalizeSendInterval(req.SendInterval),
 			"track_open":      req.TrackOpen,
 			"track_click":     req.TrackClick,
-			"start_time":      req.StartTime,
+			"start_time":      ClampStartTime(int64(req.StartTime), now),
 			"create_time":     now,
 			"update_time":     now,
 			"active":          1,
@@ -508,7 +508,7 @@ func CreateTaskWithRecipients(ctx context.Context, req *v1.CreateTaskReq, addTyp
 		if req.Warmup == 1 {
 			if serverIP, _ := public.GetServerIP(); serverIP != "" {
 				if _, e2 := warmup.WarmupCampaign().AssociateCampaignWithWarmup(ctx, int64(taskId), serverIP); e2 != nil {
-					g.Log().Warning(ctx, "Failed to associate campaign with warmup for task ID %d: %v", taskId, e2)
+					g.Log().Warningf(ctx, "Failed to associate campaign with warmup for task ID %d: %v", taskId, e2)
 				}
 			}
 		}
@@ -558,7 +558,7 @@ func UpdateTaskPauseStatus(ctx context.Context, taskId int, isPaused bool) error
 		return fmt.Errorf("failed to update task pause status: %w", err)
 	}
 
-	g.Log().Info(ctx, "Updated task %d pause status: isPaused=%v, task_process=%d", taskId, isPaused, processValue)
+	g.Log().Infof(ctx, "Updated task %d pause status: isPaused=%v, task_process=%d", taskId, isPaused, processValue)
 	return nil
 }
 

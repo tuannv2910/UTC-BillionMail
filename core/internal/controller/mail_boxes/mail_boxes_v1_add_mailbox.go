@@ -41,6 +41,6 @@ func (c *ControllerV1) AddMailbox(ctx context.Context, req *v1.AddMailboxReq) (r
 		Data: mailbox,
 	})
 
-	res.SetSuccess("Mailbox added successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Mailbox added successfully"))
 	return
 }

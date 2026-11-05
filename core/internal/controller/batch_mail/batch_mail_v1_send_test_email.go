@@ -58,7 +58,7 @@ func (c *ControllerV1) SendTestEmail(ctx context.Context, req *v1.SendTestEmailR
 	subject := req.Subject
 	err = g.DB().Model("bm_contacts").Where("email", req.Recipient).Scan(&contact)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to get contact: %v", err)
+		g.Log().Errorf(ctx, "Failed to get contact: %v", err)
 	}
 	if contact.Id != 0 {
 		engine := batch_mail.GetTemplateEngine()
@@ -89,7 +89,7 @@ func (c *ControllerV1) SendTestEmail(ctx context.Context, req *v1.SendTestEmailR
 
 	_ = public.WriteLog(ctx, public.LogParams{
 		Type: consts.LOGTYPE.Task,
-		Log:  "Send test email :" + subject + "to" + req.Recipient + " successfully",
+		Log:  "Send test email: " + subject + " to " + req.Recipient + " successfully",
 	})
 
 	res.SetSuccess(public.LangCtx(ctx, "send email successfully"))

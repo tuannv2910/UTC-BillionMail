@@ -29,7 +29,7 @@ func (c *ControllerV1) ListVideoOutreach(ctx context.Context, req *v1.ListVideoO
 	// Count total
 	total, err := q.Count()
 	if err != nil {
-		g.Log().Error(ctx, "count video outreach contacts: %v", err)
+		g.Log().Errorf(ctx, "count video outreach contacts: %v", err)
 		total = 0
 	}
 
@@ -39,7 +39,7 @@ func (c *ControllerV1) ListVideoOutreach(ctx context.Context, req *v1.ListVideoO
 		Page(req.Page, req.PageSize).
 		Scan(&contacts)
 	if err != nil {
-		g.Log().Error(ctx, "list video outreach contacts: %v", err)
+		g.Log().Errorf(ctx, "list video outreach contacts: %v", err)
 		res.SetSuccess("Listed video outreach contacts")
 		return
 	}

@@ -125,6 +125,6 @@ func (c *ControllerV1) UpdateDomain(ctx context.Context, req *v1.UpdateDomainReq
 		}
 	}
 
-	res.SetSuccess("Domain updated successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Domain updated successfully"))
 	return
 }

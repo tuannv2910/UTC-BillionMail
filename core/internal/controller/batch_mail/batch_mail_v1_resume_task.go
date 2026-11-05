@@ -8,6 +8,7 @@ import (
 	"context"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"time"
 )
 
 func (c *ControllerV1) ResumeTask(ctx context.Context, req *v1.ResumeTaskReq) (res *v1.ResumeTaskRes, err error) {
@@ -27,21 +28,9 @@ func (c *ControllerV1) ResumeTask(ctx context.Context, req *v1.ResumeTaskReq) (r
 		return
 	}
 
-	// check task status, only paused or running tasks can be resumed
-	if taskInfo.TaskProcess != 1 && taskInfo.TaskProcess != 3 { // 1=running, 3=paused
+	if taskInfo.TaskProcess == batch_mail.TaskProcessCompleted {
 		res.Code = 400
-
-		var statusText string
-		switch taskInfo.TaskProcess {
-		case 0:
-			statusText = "not started"
-		case 2:
-			statusText = "already completed"
-		default:
-			statusText = "in unknown state"
-		}
-
-		res.SetError(gerror.New(public.LangCtx(ctx, "Cannot resume task because it is {}", statusText)))
+		res.SetError(gerror.New(public.LangCtx(ctx, "The campaign has already completed and cannot be resumed")))
 		return
 	}
 
@@ -51,9 +40,23 @@ func (c *ControllerV1) ResumeTask(ctx context.Context, req *v1.ResumeTaskReq) (r
 		return
 	}
 
+	// a campaign whose template was deleted would fail again right away
+	if !batch_mail.TemplateExists(ctx, taskInfo.TemplateId) {
+		res.Code = 400
+		res.SetError(gerror.New(public.LangCtx(ctx, "The template of this campaign no longer exists. Edit the campaign and choose another template first")))
+		return
+	}
+
 	// get task executor
 	executor := batch_mail.GetTaskExecutor(req.TaskId)
-	if executor == nil {
+	if executor == nil && int64(taskInfo.StartTime) > time.Now().Unix() {
+		// paused before its scheduled time: hand it back to the scheduler instead of sending now
+		if err := batch_mail.RequeueTask(ctx, req.TaskId); err != nil {
+			res.Code = 500
+			res.SetError(gerror.New(public.LangCtx(ctx, "Failed to resume task: {}", err.Error())))
+			return nil, err
+		}
+	} else if executor == nil {
 		// no active executor, update database status directly
 		if err := batch_mail.UpdateTaskPauseStatus(ctx, req.TaskId, false); err != nil {
 			res.Code = 500
@@ -67,7 +70,7 @@ func (c *ControllerV1) ResumeTask(ctx context.Context, req *v1.ResumeTaskReq) (r
 			newExecutor := batch_mail.GetOrCreateTaskExecutor(context.Background(), req.TaskId)
 			batch_mail.RegisterTaskExecutor(req.TaskId, newExecutor)
 			if err := newExecutor.ProcessTask(context.Background()); err != nil {
-				g.Log().Error(context.Background(), "Failed to process resumed task: %v", err)
+				g.Log().Errorf(context.Background(), "Failed to process resumed task: %v", err)
 			}
 		}()
 	} else {

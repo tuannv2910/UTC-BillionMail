@@ -438,7 +438,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetARecord(d, true, "")
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get A record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get A record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "A"), dr, cacheSeconds)
 			}
@@ -449,7 +449,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetMXRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get MX record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get MX record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "MX"), dr, cacheSeconds)
 			}
@@ -460,7 +460,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetSPFRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get SPF record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get SPF record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "SPF"), dr, cacheSeconds)
 			}
@@ -471,7 +471,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetDKIMRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get DKIM record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get DKIM record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "DKIM"), dr, cacheSeconds)
 			}
@@ -482,7 +482,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetDKIMShortRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get DKIM short record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get DKIM short record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "DKIM_SHORT"), dr, cacheSeconds)
 			}
@@ -493,7 +493,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetDMARCRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get DMARC record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get DMARC record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "DMARC"), dr, cacheSeconds)
 			}
@@ -504,7 +504,7 @@ func FreshRecords(ctx context.Context, domain ...string) {
 			defer wg.Done()
 			dr, err := GetPTRRecord(d, true)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to get PTR record for domain %s: %v", d, err)
+				g.Log().Errorf(ctx, "Failed to get PTR record for domain %s: %v", d, err)
 			} else {
 				public.SetCache(buildCacheKey(d, "PTR"), dr, cacheSeconds)
 			}

@@ -8,6 +8,7 @@ const routesReflectList = [
 	'template',
 	'Send API',
 	'Contacts',
+	'Reports',
 	'Sequences',
 	'Leads',
 	'Enrichment',
@@ -16,6 +17,7 @@ const routesReflectList = [
 	'SMTP',
 	'Logs',
 	'Settings',
+	'Users',
 	'Automation',
 	'Video Outreach',
 ]
@@ -63,6 +65,12 @@ export const routes: RouteRecordRaw[] = [
 		path: '/login',
 		name: 'Login',
 		component: () => import('@/views/login/index.vue'),
+	},
+	{
+		// Mailbox self-service, signed in with a mailbox address (no admin session)
+		path: '/portal',
+		name: 'Portal',
+		component: () => import('@/views/portal/index.vue'),
 	},
 	{
 		path: '/',

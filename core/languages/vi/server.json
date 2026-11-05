@@ -346,5 +346,21 @@
     "04f33e88d2d8d4ac4363336c24933c84": "Lấy số lượng liên hệ thất bại: {}",
     "8f759823dbe04188a1dae3c8d1d3f45e": "Địa chỉ IP không hợp lệ: {}",
     "da3a6cce34026ab87459baff83a10664": "Xóa thành công nhưng đồng bộ cấu hình thất bại: {}",
-    "2c7330c6de7f21f0a1f0674aeffed4cc": "postsuper -d thất bại: {}"
+    "2c7330c6de7f21f0a1f0674aeffed4cc": "postsuper -d thất bại: {}",
+    "ae2ead13269759d5c45e369f2f2ab7e7": "Chiến dịch đã hoàn thành nên không thể tạm dừng",
+    "91cacd8c52afe9a58160109bb129cf97": "Chiến dịch đã hoàn thành nên không thể tiếp tục",
+    "bdbd4fa19560976d5fae6fc3542a9b47": "Mẫu email của chiến dịch này đã bị xoá. Hãy sửa chiến dịch và chọn mẫu khác trước",
+    "16b4055ba00668c306bd7f9be03b3f3b": "Mẫu này đang được dùng bởi chiến dịch chưa hoàn thành: {}. Hãy đợi chiến dịch xong, hoặc sửa / xoá chiến dịch đó trước",
+    "b60e723029b62d838e16f0e73ddcb995": "Nhóm {} đang được dùng bởi chiến dịch chưa hoàn thành: {}. Hãy đợi chiến dịch xong, hoặc sửa / xoá chiến dịch đó trước",
+    "08d03851b35cce232b437a10c7ad4c00": "Đã nhập {} liên hệ, bỏ qua {} liên hệ đã có trong nhóm và {} email không hợp lệ",
+    "7ef28316b62d414fb9032fbe8f34fca1": "Mô hình AI đang chọn không hỗ trợ hội thoại (là mô hình giọng nói, hình ảnh hoặc embedding). Hãy chọn một mô hình chat, ví dụ gpt-4o-mini",
+    "c78e3c5545a04b8cf1d5393d1f391f96": "Hộp thư {} đã tồn tại",
+    "652f8faa161494a3a69da4e679d85856": "Thêm hộp thư thành công",
+    "c25f913d9643872e00da68d8d871bf0d": "Cập nhật hộp thư thành công",
+    "52ae5e7e8d94c557417b7a164e0754cd": "Không có hộp thư nào bị xoá (có thể chúng không tồn tại)",
+    "a944411912c6b0df79c2eb4a734a7e72": "Thêm tên miền thành công",
+    "113bb9855b4f4f1ac7090b8790f5b10c": "Cập nhật tên miền thành công",
+    "197a613b5e53a70486a306d810b4fb75": "Xoá tên miền thành công",
+    "9daa5a6d1d3140a0e996881404a5c148": "Cập nhật trạng thái thông tin thương hiệu thành công",
+    "828c52ab08d38bbdddc3e046e419ab42": "Cấp chứng chỉ SSL thành công"
 }

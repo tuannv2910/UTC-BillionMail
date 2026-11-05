@@ -138,7 +138,7 @@ func (c *ControllerV1) ListContactsNDP(ctx context.Context, req *v1.ListContacts
 	if len(contacts) > 0 {
 		err = c.attachContactTags(ctx, contacts)
 		if err != nil {
-			g.Log().Warning(ctx, "Failed to attach tags to contacts: %v", err)
+			g.Log().Warningf(ctx, "Failed to attach tags to contacts: %v", err)
 		}
 	}
 

@@ -120,7 +120,7 @@ func init() {
 		adminId := int64(0)
 
 		// Find admin account from account_role table
-		adminIdVal, err := g.DB().Model("account_role").Where("role_id = ?", adminRoleId).Value("account_id")
+		adminIdVal, err := g.DB().Model("account_role").Where("role_id = ?", adminRoleId).OrderAsc("account_id").Value("account_id")
 
 		if err != nil || adminIdVal == nil {
 			// Find admin account from account table
@@ -182,6 +182,8 @@ func init() {
 				}
 			}
 		}
+
+		rbac.EnsureDefaultRoles(context.Background())
 
 		g.Log().Info(context.Background(), "RBAC tables initialized successfully")
 	})

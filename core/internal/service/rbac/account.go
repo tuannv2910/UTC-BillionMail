@@ -3,6 +3,7 @@ package rbac
 import (
 	"billionmail-core/internal/model"
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -240,6 +241,9 @@ func (s *accountService) Login(ctx context.Context, username, password string) (
 	err := g.DB().Model("account").Where("username", username).Scan(&account)
 	if err != nil {
 		return nil, err
+	}
+	if account.AccountId == 0 || account.Status != 1 {
+		return nil, errors.New("account not found or disabled")
 	}
 
 	// Verify password

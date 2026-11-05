@@ -136,7 +136,7 @@ const [Modal, modalApi] = useModal({
 			const state = modalApi.getState<{ status: number; taskId: number; row: TaskStatus }>()
 			const { status, taskId, row } = state
 			if (row) {
-				title.value = `Failure Details [${row.domain}]`
+				title.value = t('market.task.failure.detailsTitle', { domain: row.domain })
 				tableParams.value.page = 1
 				tableParams.value.status = status
 				tableParams.value.task_id = taskId

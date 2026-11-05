@@ -35,6 +35,6 @@ func (c *ControllerV1) UpdateDomainBrandinfo(ctx context.Context, req *v1.Update
 		Data: updateData,
 	})
 
-	res.SetSuccess("Domain updated brandinfo status successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Domain updated brandinfo status successfully"))
 	return
 }

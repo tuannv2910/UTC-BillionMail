@@ -195,7 +195,7 @@ func ParseUnsubscribeJWT(tokenString string) (*UnsubscribeClaims, error) {
 			return nil, errors.New("JWT missing or invalid group_id claim")
 		}
 
-		g.Log().Debug(context.Background(), "JWT parsed successfully: %+v", result)
+		g.Log().Debugf(context.Background(), "JWT parsed successfully: %+v", result)
 		return result, nil
 	}
 

@@ -24,7 +24,7 @@
 						sslInfo.status
 							? t('settings.common.network.certValidStatus')
 							: t('settings.common.network.certExpiredStatus')
-					}}，
+					}},
 				</span>
 				<span class="text-sm">
 					{{ t('settings.common.network.certExpireTime', { time: sslInfo.expireTime }) }}

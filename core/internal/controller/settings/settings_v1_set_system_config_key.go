@@ -128,7 +128,7 @@ func convertJsonKeyToEnvKey(jsonKey string, value string, envMap map[string]stri
 
 	// Update the environment variable map
 	envMap[envKey] = value
-	g.Log().Debug(nil, "Update configuration item %s to: %s", envKey, value)
+	g.Log().Debugf(nil, "Update configuration item %s to: %s", envKey, value)
 
 	return envKey, true
 }

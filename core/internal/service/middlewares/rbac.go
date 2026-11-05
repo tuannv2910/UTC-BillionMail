@@ -1,10 +1,8 @@
 package middlewares
 
 import (
-	"billionmail-core/internal/model"
 	"billionmail-core/internal/service/public"
 	"context"
-	"fmt"
 	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -25,6 +23,7 @@ func PathToRouteInfo(path string) (module, action, resource string) {
 		"abnormal_recipient", "email_blacklist", "languages", "mail_services",
 		"relay", "settings", "subscribe_list", "operation_log",
 		"askai", "tags", "video_outreach", "inbox_placement",
+		"users", "report", "automation", "webhook", "api_key", "send_limit",
 	}
 	for _, m := range modules {
 		if strings.Contains(path, "/"+m+"/") || strings.HasSuffix(path, "/"+m) {
@@ -85,61 +84,22 @@ func (m *RBACMiddleware) PermissionCheck(r *ghttp.Request) {
 		r.URL.Path == "/api/batch_mail/api/send" ||
 		r.URL.Path == "/api/batch_mail/api/batch_send" ||
 		r.URL.Path == "/api/subscribe/submit" ||
-		r.URL.Path == "/api/subscribe/confirm" {
+		r.URL.Path == "/api/subscribe/confirm" ||
+		strings.HasPrefix(r.URL.Path, "/api/portal/") {
 		r.Middleware.Next()
 		return
 	}
 
 	// Extract account ID from context
 	accountIdVar := r.GetCtxVar("accountId")
-	if accountIdVar == nil {
+	if accountIdVar.IsNil() {
 		r.Response.WriteJson(public.CodeMap[401])
 		r.Exit()
 		return
 	}
 	accountId := gconv.Int64(accountIdVar)
 
-	// Get roles from context — may be []model.Role, []string, or []interface{}
-	rolesVal := r.GetCtxVar("roles").Val()
-	isAdmin := false
-	switch rv := rolesVal.(type) {
-	case []model.Role:
-		for _, role := range rv {
-			if role.RoleName == "admin" {
-				isAdmin = true
-				break
-			}
-		}
-	default:
-		for _, s := range gconv.Strings(rv) {
-			if s == "admin" {
-				isAdmin = true
-				break
-			}
-		}
-	}
-	if isAdmin {
-		r.Middleware.Next()
-		return
-	}
-
-	// Extract module, action, and resource from request path
-	module, action, resource := PathToRouteInfo(r.URL.Path)
-
-	// Default-deny: if we couldn't determine the module, action, or resource, deny access
-	if module == "" || action == "" || resource == "" {
-		g.Log().Warning(context.Background(),
-			fmt.Sprintf("Could not determine permission components for path: %s, denying access", r.URL.Path))
-		r.Response.WriteJson(g.Map{
-			"code": 403,
-			"msg":  "Insufficient permissions",
-		})
-		r.Exit()
-		return
-	}
-
-	// Check if user has the required permission
-	hasPermission, err := m.PermissionService.Check(r.GetCtx(), accountId, module, action, resource)
+	status, roles, err := rbac.AccessForAccount(r.GetCtx(), accountId)
 	if err != nil {
 		g.Log().Error(r.GetCtx(), "Permission check error:", err)
 		r.Response.WriteJson(g.Map{
@@ -150,7 +110,16 @@ func (m *RBACMiddleware) PermissionCheck(r *ghttp.Request) {
 		return
 	}
 
-	if !hasPermission {
+	// Disabled or deleted accounts lose access immediately, even with a valid token.
+	if status != 1 {
+		resp := public.CodeMap[401]
+		resp.Msg = "Account is disabled"
+		r.Response.WriteJson(resp)
+		r.Exit()
+		return
+	}
+
+	if !rbac.Allows(roles, r.Method, r.URL.Path) {
 		r.Response.WriteJson(g.Map{
 			"code": 403,
 			"msg":  "Insufficient permissions",

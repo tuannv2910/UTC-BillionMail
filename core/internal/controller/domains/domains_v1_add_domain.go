@@ -72,6 +72,6 @@ func (c *ControllerV1) AddDomain(ctx context.Context, req *v1.AddDomainReq) (res
 		})
 	}
 
-	res.SetSuccess("Domain added successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Domain added successfully"))
 	return
 }

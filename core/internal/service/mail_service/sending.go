@@ -513,7 +513,7 @@ func (e *EmailSender) doSend(message Message, recipients []string) error {
 		// Reset the connection state if sending fails
 		if err != nil {
 			if err = e.client.Reset(); err != nil {
-				g.Log().Warning(context.Background(), "SMTP reset: %w", err)
+				g.Log().Warningf(context.Background(), "SMTP reset: %v", err)
 			}
 		}
 	}()

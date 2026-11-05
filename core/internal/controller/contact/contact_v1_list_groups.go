@@ -55,7 +55,7 @@ func (c *ControllerV1) ListGroups(ctx context.Context, req *v1.ListGroupsReq) (r
 				Where("id", group.Id).
 				Update()
 			if err != nil {
-				g.Log().Error(ctx, "Failed to update the group token: %v", err)
+				g.Log().Errorf(ctx, "Failed to update the group token: %v", err)
 			}
 		}
 		//if group.WelcomeHtml == "" {

@@ -236,8 +236,81 @@ Spam/quảng cáo: #388 (DemonRoute) – không đưa vào.
 
 ---
 
+## Phần 4 – 5 tính năng lớn
+
+Làm theo thứ tự 1 → 3 → 2 → 4 → 5. Bảng mới nằm trong `internal/service/database_initialization/platform_features.go` và tự tạo khi khởi động.
+
+### 1. Nhiều người dùng và phân quyền (#307, #123, #176, #21)
+- **Trang Người dùng & vai trò** (`/users`, chỉ admin):
+  - Thêm, sửa, khoá, xoá tài khoản; đặt lại mật khẩu; gán role.
+  - Không cho khoá hoặc xoá admin cuối cùng.
+- **Role theo module:** chọn các trang được dùng, có thể bật "chỉ xem" (chỉ được gọi GET).
+  - Role mẫu: `admin`, `marketer` (chiến dịch, contacts, báo cáo, automation), `viewer` (xem tất cả).
+  - Backend kiểm tra quyền theo segment API (`service/rbac/access.go`). Frontend ẩn menu và chặn route theo quyền (`store/modules/access.ts`).
+- **Tài khoản bị khoá** mất quyền ngay, kể cả khi token còn hạn.
+- **Đổi mật khẩu** ngay trong menu tài khoản trên header.
+- **Nhật ký:** mọi thao tác ghi vào Operation Logs (loại `Settings-Users`).
+- **Chưa làm:** giới hạn mỗi người chỉ thấy domain của mình.
+
+### 3. Báo cáo theo từng người nhận (#325, #142, #75)
+- **Trang Báo cáo** (`/reports`): mỗi dòng là một người nhận, gồm trạng thái gửi, số lần mở, số lần nhấp và phản hồi của máy chủ (bounce kèm lý do).
+- **Lọc** theo chiến dịch, domain gửi, trạng thái, khoảng ngày và email người nhận. Có thẻ tổng hợp kèm tỷ lệ.
+- **Xuất CSV** (UTF-8 BOM để Excel đọc đúng tiếng Việt), tối đa `ExportLimit` dòng.
+- **Chưa làm:** điểm spam Rspamd theo từng thư.
+
+### 2. Trang tự phục vụ cho chủ hộp thư (#267, #179, #180, #336, #340, #76)
+- **Trang `/portal`:** đăng nhập bằng địa chỉ mailbox và mật khẩu mailbox, không cần tài khoản admin.
+  - Token riêng (header `X-Portal-Token`, hạn 12 giờ). Mỗi request kiểm tra lại mailbox: bị khoá hoặc đổi mật khẩu thì token cũ hết hiệu lực ngay.
+  - Khoá 15 phút sau 5 lần sai, tính theo IP và theo địa chỉ.
+- **Đổi mật khẩu mailbox** (kiểm tra mật khẩu cũ và độ mạnh).
+- **Trả lời tự động khi vắng mặt:** script Sieve `vacation` ghi vào `~/sieve/billionmail.sieve`.
+  - Dovecot đã bật Sieve sẵn.
+  - Hỗ trợ ngày bắt đầu và kết thúc, mỗi người gửi chỉ được trả lời 1 lần trong N ngày, không trả lời thư spam.
+  - Script Sieve sẵn có của người dùng được giữ lại thành bản backup và tự khôi phục khi tắt trả lời tự động.
+- **Chuyển tiếp thư:** tối đa 10 địa chỉ, hộp thư vẫn giữ một bản.
+- **Thông tin khác:** xem dung lượng đã dùng, nút mở Roundcube.
+- **Truy cập:** `/portal` và `/api/portal/*` không cần SafePath và không bị IP whitelist chặn. Trang Mailboxes có hiện link tới portal.
+- **Chưa làm:** đăng nhập một lần (SSO) sang Roundcube; admin xem thư của người dùng.
+
+### 4. Automation và Webhook (#95, #122, #150, #143)
+- **Trang Automation** (`/automation`, trước đây bị ẩn và chỉ có chữ "aaaaa"), tab **Luồng tự động**:
+  - **Trigger:** liên hệ vào nhóm, liên hệ được gắn thẻ, mở chiến dịch, hoặc nhấp link trong chiến dịch.
+  - **Bước:** *Chờ* (phút/giờ/ngày) và *Gửi email* (template, tiêu đề, người gửi).
+  - **Điều kiện cho bước gửi:** chỉ gửi nếu email trước đã mở, chưa mở, đã nhấp hoặc chưa nhấp.
+  - **Mỗi liên hệ** chỉ vào một luồng 1 lần. Liên hệ tự rời luồng khi huỷ đăng ký hoặc có trong danh sách abnormal (bounce).
+  - **Lỗi SMTP** được thử lại 3 lần, mỗi lần cách 15 phút.
+  - **Thao tác:** bật/tắt luồng, thêm các liên hệ hiện có của nhóm/thẻ, xem tiến độ từng liên hệ.
+  - **Email gửi** có tracking mở/nhấp (campaign id = 1.500.000.000 + id luồng) và link huỷ đăng ký.
+  - **Bộ chạy** chạy mỗi phút (`service/automation`).
+- **Tab Webhook:** gửi sự kiện `email.delivered / bounced / deferred / opened / clicked / complained / received` và `contact.unsubscribed` tới URL của bạn (n8n, CRM…).
+  - Gửi bằng POST JSON, có chữ ký `X-BillionMail-Signature = sha256=HMAC(secret, timestamp + "." + body)`.
+  - Lỗi được thử lại tối đa 6 lần, giãn cách 1 phút → 6 giờ.
+  - Có nút gửi thử, lịch sử gửi (giữ 7 ngày) và nút thử lại.
+  - Webhook chỉ gửi sự kiện phát sinh sau khi được tạo.
+
+### 5. API key và giới hạn gửi theo domain (#109, #138, #29, #17, #85, #24)
+- **Cài đặt → API Keys:** tạo key `bm_...` có giới hạn request mỗi phút và ngày hết hạn tuỳ chọn.
+  - DB chỉ lưu hash SHA-256; key chỉ hiện một lần lúc tạo. Có thể tắt hoặc thu hồi key.
+  - Gọi bằng `X-API-Key: bm_...` hoặc `Authorization: Bearer bm_...`.
+  - Key mang quyền của tài khoản tạo ra nó, nên dùng được **toàn bộ API hiện có** (contacts, nhóm, template, chiến dịch, mailbox, domain…) trong phạm vi role của tài khoản đó.
+  - Key không được quản lý người dùng hoặc API key.
+- **Tài liệu API:** OpenAPI tại `/api.json`, Swagger UI tại `/swagger` (vẫn sau SafePath).
+- **Cài đặt → Giới hạn gửi:** đặt số email tối đa mỗi giờ và mỗi ngày cho từng domain gửi. Có thanh hiển thị số đã dùng.
+  - Áp dụng cho chiến dịch (chờ sang khung giờ sau), API gửi và automation (giữ trong hàng đợi).
+  - Bộ đếm lưu trong Redis. Nếu Redis lỗi thì vẫn cho gửi.
+- **Chưa làm:** preset nhà cung cấp mới (Resend, Office 365). Hiện vẫn cấu hình được qua relay SMTP tuỳ chỉnh.
+
+**Test mới:** `rbac/access_test.go`, `rbac/users_test.go`, `rbac/apikey_test.go`, `report/recipients_test.go`, `mailbox_portal/sieve_test.go`, `mailbox_portal/portal_test.go`, `automation/flow_test.go`, `webhook/webhook_test.go`, `send_limit/send_limit_test.go`, `store/modules/access.test.ts`.
+
+---
+
 ## Kiểm tra
-- `GOOS=linux go build ./...` và `go vet ./...` – sạch; `gofmt` các file đã sửa – sạch.
-- `go test -count=1 -short ./internal/service/... ./internal/controller/... ./internal/cmd/` (chạy trong WSL Linux) – **tất cả pass**.
-- Frontend: `eslint . --ext .vue,.ts,.tsx` – sạch; `vitest run` – **59 file / 447 test pass**; `rsbuild build` – thành công.
+- `go vet ./...` (Linux) – sạch; `gofmt` các file đã sửa – sạch.
+- `go test -count=1 -short ./internal/service/... ./internal/cmd/...` (chạy trong WSL Linux) – **tất cả pass**.
+- Frontend: `eslint . --ext .vue,.ts,.tsx` – sạch; `vitest run` – **60 file / 451 test pass**; `rsbuild build` – thành công.
 - Chưa chạy end-to-end với Docker (Postfix/Dovecot/Rspamd thật) – nên thử trên staging các mục đụng tới Postfix: #355 (sasl theo domain), #303 (receive filter), #331 (multipart).
+- Phần 4 cũng cần thử trên staging:
+  - Trả lời tự động: gửi thư tới một mailbox đã bật vacation.
+  - Automation: tạo luồng "liên hệ vào nhóm" rồi thêm một liên hệ, email đầu được gửi trong khoảng 1 phút.
+  - Webhook: dùng webhook.site để xem request và chữ ký.
+  - API key: `curl -H "X-API-Key: ..." https://<host>/api/contact/group/all`.

@@ -346,5 +346,21 @@
     "04f33e88d2d8d4ac4363336c24933c84": "Failed to get contacts count: {}",
     "8f759823dbe04188a1dae3c8d1d3f45e": "Invalid IP address: {}",
     "da3a6cce34026ab87459baff83a10664": "delete success but sync config failed: {}",
-    "2c7330c6de7f21f0a1f0674aeffed4cc": "postsuper -d failed: {}"
+    "2c7330c6de7f21f0a1f0674aeffed4cc": "postsuper -d failed: {}",
+    "ae2ead13269759d5c45e369f2f2ab7e7": "The campaign has already completed and cannot be paused",
+    "91cacd8c52afe9a58160109bb129cf97": "The campaign has already completed and cannot be resumed",
+    "bdbd4fa19560976d5fae6fc3542a9b47": "The template of this campaign no longer exists. Edit the campaign and choose another template first",
+    "16b4055ba00668c306bd7f9be03b3f3b": "This template is used by unfinished campaigns: {}. Finish, edit or delete those campaigns first",
+    "b60e723029b62d838e16f0e73ddcb995": "Group {} is used by unfinished campaigns: {}. Finish, edit or delete those campaigns first",
+    "08d03851b35cce232b437a10c7ad4c00": "Imported {} contacts, skipped {} already in the group and {} with an invalid email",
+    "7ef28316b62d414fb9032fbe8f34fca1": "The selected AI model cannot chat (it is a speech, image or embedding model). Choose a chat model, for example gpt-4o-mini",
+    "c78e3c5545a04b8cf1d5393d1f391f96": "Mailbox {} already exists",
+    "652f8faa161494a3a69da4e679d85856": "Mailbox added successfully",
+    "c25f913d9643872e00da68d8d871bf0d": "Mailbox updated successfully",
+    "52ae5e7e8d94c557417b7a164e0754cd": "No mailboxes were deleted (they may not exist)",
+    "a944411912c6b0df79c2eb4a734a7e72": "Domain added successfully",
+    "113bb9855b4f4f1ac7090b8790f5b10c": "Domain updated successfully",
+    "197a613b5e53a70486a306d810b4fb75": "Domain deleted successfully",
+    "9daa5a6d1d3140a0e996881404a5c148": "Domain updated brandinfo status successfully",
+    "828c52ab08d38bbdddc3e046e419ab42": "Certificate applied successfully"
 }

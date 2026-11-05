@@ -135,7 +135,7 @@ func (c *ControllerV1) batchAddTags(ctx context.Context, tx gdb.TX, groupId, tag
 		}
 
 		currentBatch := emailList[i:end]
-		g.Log().Debug(ctx, "Processing batch %d-%d of %d emails", i+1, end, len(emailList))
+		g.Log().Debugf(ctx, "Processing batch %d-%d of %d emails", i+1, end, len(emailList))
 
 		var existingContacts []struct {
 			Id    int    `json:"id"`
@@ -147,7 +147,7 @@ func (c *ControllerV1) batchAddTags(ctx context.Context, tx gdb.TX, groupId, tag
 			WhereIn("email", currentBatch).
 			Scan(&existingContacts)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to query existing contacts: %v", err)
+			g.Log().Errorf(ctx, "Failed to query existing contacts: %v", err)
 			errors += len(currentBatch)
 			continue
 		}
@@ -173,7 +173,7 @@ func (c *ControllerV1) batchAddTags(ctx context.Context, tx gdb.TX, groupId, tag
 			WhereIn("contact_id", contactIds).
 			Scan(&existingTags)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to query existing tags: %v", err)
+			g.Log().Errorf(ctx, "Failed to query existing tags: %v", err)
 			errors += len(existingContacts)
 			continue
 		}
@@ -198,7 +198,7 @@ func (c *ControllerV1) batchAddTags(ctx context.Context, tx gdb.TX, groupId, tag
 
 			_, err = tx.Model("bm_contact_tags").InsertIgnore(insertData)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to insert contact tags: %v", err)
+				g.Log().Errorf(ctx, "Failed to insert contact tags: %v", err)
 				errors += len(insertData)
 				continue
 			}
@@ -237,7 +237,7 @@ func (c *ControllerV1) batchAddTagsExclude(ctx context.Context, tx gdb.TX, group
 			Offset(offset).
 			Scan(&allContacts)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to query group contacts: %v", err)
+			g.Log().Errorf(ctx, "Failed to query group contacts: %v", err)
 			errors += batchSize
 			break
 		}
@@ -246,7 +246,7 @@ func (c *ControllerV1) batchAddTagsExclude(ctx context.Context, tx gdb.TX, group
 			break
 		}
 
-		g.Log().Debug(ctx, "Processing batch starting from offset %d, found %d contacts", offset, len(allContacts))
+		g.Log().Debugf(ctx, "Processing batch starting from offset %d, found %d contacts", offset, len(allContacts))
 
 		var targetContacts []struct {
 			Id    int    `json:"id"`
@@ -256,7 +256,7 @@ func (c *ControllerV1) batchAddTagsExclude(ctx context.Context, tx gdb.TX, group
 			if !excludeEmailMap[strings.ToLower(contact.Email)] {
 				targetContacts = append(targetContacts, contact)
 			} else {
-				g.Log().Debug(ctx, "Excluding email: %s", contact.Email)
+				g.Log().Debugf(ctx, "Excluding email: %s", contact.Email)
 			}
 		}
 
@@ -280,7 +280,7 @@ func (c *ControllerV1) batchAddTagsExclude(ctx context.Context, tx gdb.TX, group
 			WhereIn("contact_id", targetContactIds).
 			Scan(&existingTags)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to query existing tags: %v", err)
+			g.Log().Errorf(ctx, "Failed to query existing tags: %v", err)
 			errors += len(targetContacts)
 			offset += batchSize
 			continue
@@ -306,11 +306,11 @@ func (c *ControllerV1) batchAddTagsExclude(ctx context.Context, tx gdb.TX, group
 
 			_, err = tx.Model("bm_contact_tags").InsertIgnore(insertData)
 			if err != nil {
-				g.Log().Error(ctx, "Failed to insert contact tags: %v", err)
+				g.Log().Errorf(ctx, "Failed to insert contact tags: %v", err)
 				errors += len(insertData)
 			} else {
 				processed += len(insertData)
-				g.Log().Debug(ctx, "Successfully tagged %d contacts in this batch", len(insertData))
+				g.Log().Debugf(ctx, "Successfully tagged %d contacts in this batch", len(insertData))
 			}
 		}
 

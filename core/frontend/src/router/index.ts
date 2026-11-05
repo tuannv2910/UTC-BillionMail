@@ -1,12 +1,15 @@
-import { useGlobalStore, useUserStore } from '@/store'
+import { useAccessStore, useGlobalStore, useUserStore } from '@/store'
 import { setLanguage } from '@/i18n'
 import { clearPendingRequests } from '@/api'
-import { routes } from '@/router/router'
+import { menuList, routes } from '@/router/router'
 import router from '@/router/router'
 import loadingBar from '@/config/loadingBar'
 
 // Route white list
 const whitePathList = ['/login']
+
+// Public pages that never use the admin session
+const publicPathList = ['/portal']
 
 router.beforeEach(async (to, from, next) => {
 	loadingBar.start()
@@ -23,8 +26,13 @@ router.beforeEach(async (to, from, next) => {
 		setLanguage(globalStore.lang)
 	}
 
-	// Check if the visited route exists in the registered routes
-	const routeExists = routes.some(route => route.path === to.path)
+	if (publicPathList.includes(to.path)) {
+		next()
+		return
+	}
+
+	// Check if the visited route (or one of its parents) is registered
+	const routeExists = to.matched.length > 0 || routes.some(route => route.path === to.path)
 
 	// If the route does not exist, go directly
 	if (!routeExists) {
@@ -39,9 +47,22 @@ router.beforeEach(async (to, from, next) => {
 		// If the visited route is in the white list, jump to the home page
 		if (whitePathList.includes(to.path)) {
 			next('/')
-		} else {
-			next()
+			return
 		}
+		// Keep accounts out of modules their roles do not grant
+		const accessStore = useAccessStore()
+		await accessStore.load(userStore.login.token)
+		const key = String(to.matched[0]?.meta?.key || '')
+		if (key && !accessStore.can(key)) {
+			const first = menuList.find(
+				item => item.meta && !item.meta.hidden && accessStore.can(String(item.meta.key || ''))
+			)
+			if (first && first.path !== to.path) {
+				next(first.path)
+				return
+			}
+		}
+		next()
 	} else if (whitePathList.includes(to.path)) {
 		// If the visited route is in the white list, go directly
 		next()

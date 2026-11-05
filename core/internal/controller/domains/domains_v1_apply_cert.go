@@ -34,6 +34,6 @@ func (c *ControllerV1) ApplyCert(ctx context.Context, req *v1.ApplyCertReq) (res
 		Data: req.Domain,
 	})
 
-	res.SetSuccess("Certificate applied successfully")
+	res.SetSuccess(public.LangCtx(ctx, "Certificate applied successfully"))
 	return
 }

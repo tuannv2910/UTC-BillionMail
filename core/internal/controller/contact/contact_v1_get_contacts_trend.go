@@ -167,17 +167,17 @@ func (c *ControllerV1) getDailyTrendByStatus(ctx context.Context, model *gdb.Mod
 	}
 
 	err := queryModel.
-		Fields("TO_CHAR(TO_TIMESTAMP(" + timeField + "), 'YYYY-MM-DD') as date, COUNT(DISTINCT c.id) as count").
-		Group("TO_CHAR(TO_TIMESTAMP(" + timeField + "), 'YYYY-MM-DD')").
+		Fields("TO_CHAR(" + public.SQLLocalTimestamp(timeField) + ", 'YYYY-MM-DD') as date, COUNT(DISTINCT c.id) as count").
+		Group("TO_CHAR(" + public.SQLLocalTimestamp(timeField) + ", 'YYYY-MM-DD')").
 		Order("date ASC").
 		Scan(&data)
 
 	if err != nil {
-		g.Log().Error(ctx, "Failed to get daily trend data for active=%d, lastActiveStatus=%d: %v", active, lastActiveStatus, err)
+		g.Log().Errorf(ctx, "Failed to get daily trend data for active=%d, lastActiveStatus=%d: %v", active, lastActiveStatus, err)
 		return nil, err
 	}
 
-	g.Log().Debug(ctx, "getDailyTrendByStatus: active=%d, lastActiveStatus=%d, timeField=%s, results=%d",
+	g.Log().Debugf(ctx, "getDailyTrendByStatus: active=%d, lastActiveStatus=%d, timeField=%s, results=%d",
 		active, lastActiveStatus, timeField, len(data))
 
 	return data, nil
@@ -207,17 +207,17 @@ func (c *ControllerV1) getMonthlyTrendByStatus(ctx context.Context, model *gdb.M
 	}
 
 	err := queryModel.
-		Fields("TO_CHAR(TO_TIMESTAMP(" + timeField + "), 'YYYY-MM') as month, COUNT(DISTINCT c.id) as count").
-		Group("TO_CHAR(TO_TIMESTAMP(" + timeField + "), 'YYYY-MM')").
+		Fields("TO_CHAR(" + public.SQLLocalTimestamp(timeField) + ", 'YYYY-MM') as month, COUNT(DISTINCT c.id) as count").
+		Group("TO_CHAR(" + public.SQLLocalTimestamp(timeField) + ", 'YYYY-MM')").
 		Order("month ASC").
 		Scan(&data)
 
 	if err != nil {
-		g.Log().Error(ctx, "Failed to get monthly trend data for active=%d, lastActiveStatus=%d: %v", active, lastActiveStatus, err)
+		g.Log().Errorf(ctx, "Failed to get monthly trend data for active=%d, lastActiveStatus=%d: %v", active, lastActiveStatus, err)
 		return nil, err
 	}
 
-	g.Log().Debug(ctx, "getMonthlyTrendByStatus: active=%d, lastActiveStatus=%d, timeField=%s, results=%d",
+	g.Log().Debugf(ctx, "getMonthlyTrendByStatus: active=%d, lastActiveStatus=%d, timeField=%s, results=%d",
 		active, lastActiveStatus, timeField, len(data))
 
 	return data, nil

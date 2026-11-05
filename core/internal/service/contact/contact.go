@@ -83,7 +83,7 @@ func BatchCreateContactsIgnoreDuplicate(ctx context.Context, contacts []*entity.
 
 	// Calculate total batches
 	totalBatches := (len(contacts) + batchSize - 1) / batchSize
-	g.Log().Debug(ctx, "Batch creating %d contacts in %d batches (batch size: %d)",
+	g.Log().Debugf(ctx, "Batch creating %d contacts in %d batches (batch size: %d)",
 		len(contacts), totalBatches, batchSize)
 
 	// Process in batches
@@ -118,7 +118,7 @@ func BatchCreateContactsIgnoreDuplicate(ctx context.Context, contacts []*entity.
 		// Insert current batch
 		result, err := g.DB().Model("bm_contacts").Ctx(ctx).Data(data).InsertIgnore()
 		if err != nil {
-			g.Log().Error(ctx, "Failed to insert batch %d/%d: %v", i+1, totalBatches, err)
+			g.Log().Errorf(ctx, "Failed to insert batch %d/%d: %v", i+1, totalBatches, err)
 			return totalAffected, err
 		}
 
@@ -128,11 +128,11 @@ func BatchCreateContactsIgnoreDuplicate(ctx context.Context, contacts []*entity.
 			g.Log().Debugf(ctx, "Could not get affected rows for batch %d/%d: %v", i+1, totalBatches, err)
 		} else {
 			totalAffected += int(affected)
-			g.Log().Debug(ctx, "Batch %d/%d inserted %d records successfully", i+1, totalBatches, affected)
+			g.Log().Debugf(ctx, "Batch %d/%d inserted %d records successfully", i+1, totalBatches, affected)
 		}
 	}
 
-	g.Log().Info(ctx, "Total %d contacts inserted successfully", totalAffected)
+	g.Log().Infof(ctx, "Total %d contacts inserted successfully", totalAffected)
 	return totalAffected, nil
 }
 

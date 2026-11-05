@@ -20,6 +20,7 @@ type ModelsReq struct {
 	g.Meta        `path:"/askai/supplier/models" method:"get,post" tags:"AskAi" summary:"list ai models"`
 	Authorization string `json:"authorization" dc:"Authorization" in:"header"`
 	SupplierName  string `json:"supplier_name" dc:"supplier name"`
+	ChatOnly      bool   `json:"chat_only" dc:"only enabled models that can chat (hides speech, image and embedding models)"`
 }
 
 type ModelsRes struct {

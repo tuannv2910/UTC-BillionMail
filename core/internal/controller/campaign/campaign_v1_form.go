@@ -63,7 +63,7 @@ func (c *ControllerV1) Form(ctx context.Context, req *v1.FormReq) (res *v1.FormR
 			// Send confirmation email to the user
 			go func() {
 				if err := sendConfirmationEmail(ctx, req.Email, req.Name); err != nil {
-					g.Log().Warning(ctx, "Failed to send confirmation email to %s: %v", req.Email, err)
+					g.Log().Warningf(ctx, "Failed to send confirmation email to %s: %v", req.Email, err)
 				}
 			}()
 		}
@@ -169,6 +169,6 @@ func sendConfirmationEmail(ctx context.Context, email, name string) error {
 		return fmt.Errorf("failed to send confirmation email: %w", err)
 	}
 
-	g.Log().Info(ctx, "Confirmation email sent successfully to %s", email)
+	g.Log().Infof(ctx, "Confirmation email sent successfully to %s", email)
 	return nil
 }

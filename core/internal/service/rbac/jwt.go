@@ -4,6 +4,7 @@ import (
 	"billionmail-core/internal/consts"
 	"billionmail-core/internal/service/public"
 	"context"
+	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/util/gconv"
 	"strings"
@@ -144,11 +145,46 @@ func (s *JWTService) ParseToken(tokenString string) (*JWTCustomClaims, error) {
 		return nil, err
 	}
 
-	if claims, ok := token.Claims.(*JWTCustomClaims); ok && token.Valid && !s.IsTokenBlacklisted(claims) {
+	if claims, ok := token.Claims.(*JWTCustomClaims); ok && token.Valid && !s.IsTokenBlacklisted(claims) && !s.isSessionRevoked(claims) {
 		return claims, nil
 	}
 
 	return nil, gerror.New("invalid token")
+}
+
+func sessionsRevokedKey(accountId int64) string {
+	return fmt.Sprintf("BM_ACCOUNT_SESSIONS_REVOKED:%d", accountId)
+}
+
+// RevokeAccountSessions signs out every access/refresh token of the account
+// issued before now (used on password change, reset and user deletion). The
+// marker only has to outlive the longest token, so it expires with them.
+func (s *JWTService) RevokeAccountSessions(ctx context.Context, accountId int64) error {
+	ttl := int64(s.RefreshExpiry.Seconds())
+	if s.AccessExpiry > s.RefreshExpiry {
+		ttl = int64(s.AccessExpiry.Seconds())
+	}
+	return g.Redis().SetEX(ctx, sessionsRevokedKey(accountId), time.Now().Unix(), ttl)
+}
+
+// SessionRevoked reports whether a token issued at issuedAt predates the
+// account's last revocation (0 = never revoked).
+func SessionRevoked(issuedAt, revokedAt int64) bool {
+	return revokedAt > 0 && issuedAt < revokedAt
+}
+
+// isSessionRevoked checks login sessions only; the long-lived settings API
+// token has its own regenerate action.
+func (s *JWTService) isSessionRevoked(claims *JWTCustomClaims) bool {
+	if claims.ApiToken || claims.IssuedAt == nil {
+		return false
+	}
+	v, err := g.Redis().Get(context.Background(), sessionsRevokedKey(claims.AccountId))
+	if err != nil || v.IsNil() {
+		// Fail open like the blacklist: losing Redis must not sign everyone out.
+		return false
+	}
+	return SessionRevoked(claims.IssuedAt.Unix(), v.Int64())
 }
 
 // ParseTokenByRequest parses a JWT token from the request context
@@ -200,7 +236,9 @@ func (s *JWTService) JWTAuthMiddleware(r *ghttp.Request) {
 		r.URL.Path == "/api/batch_mail/api/send" ||
 		r.URL.Path == "/api/batch_mail/api/batch_send" ||
 		r.URL.Path == "/api/subscribe/submit" ||
-		r.URL.Path == "/api/subscribe/confirm" {
+		r.URL.Path == "/api/subscribe/confirm" ||
+		strings.HasPrefix(r.URL.Path, "/api/portal/") {
+		// Mailbox portal routes authenticate with their own token.
 		r.Middleware.Next()
 		return
 	}
@@ -209,6 +247,29 @@ func (s *JWTService) JWTAuthMiddleware(r *ghttp.Request) {
 
 	// no message
 	resp.Msg = ""
+
+	// API keys (X-API-Key or "Authorization: Bearer bm_...") act as their account.
+	if raw := ApiKeyFromRequest(r.Header.Get("X-API-Key"), r.Header.Get("Authorization")); raw != "" {
+		if ApiKeyForbiddenPath(r.URL.Path) {
+			r.Response.WriteJson(g.Map{"code": 403, "msg": "API keys cannot manage users or API keys"})
+			r.Exit()
+			return
+		}
+		accountId, err := AuthenticateApiKey(r.GetCtx(), raw)
+		if err != nil {
+			resp.Msg = err.Error()
+			if errors.Is(err, ErrApiKeyRateLimited) {
+				resp.Code = 429
+			}
+			r.Response.WriteJson(resp)
+			r.Exit()
+			return
+		}
+		r.SetCtxVar("accountId", accountId)
+		r.SetCtxVar("apiKey", true)
+		r.Middleware.Next()
+		return
+	}
 
 	// Get token from Authorization header
 	authHeader := r.Header.Get("Authorization")

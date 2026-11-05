@@ -95,7 +95,7 @@ func (c *ControllerV1) batchAddTagsToContacts(ctx context.Context, tx gdb.TX, co
 		WhereIn("id", contactIds).
 		Scan(&existingContacts)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to query existing contacts: %v", err)
+		g.Log().Errorf(ctx, "Failed to query existing contacts: %v", err)
 		return 0, 0, len(contactIds), err
 	}
 
@@ -120,7 +120,7 @@ func (c *ControllerV1) batchAddTagsToContacts(ctx context.Context, tx gdb.TX, co
 		WhereIn("id", tagIds).
 		Scan(&existingTags)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to query existing tags: %v", err)
+		g.Log().Errorf(ctx, "Failed to query existing tags: %v", err)
 		return 0, 0, len(contactIds), err
 	}
 
@@ -145,7 +145,7 @@ func (c *ControllerV1) batchAddTagsToContacts(ctx context.Context, tx gdb.TX, co
 		WhereIn("tag_id", validTagIds).
 		Scan(&existingTagRelations)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to query existing tag relations: %v", err)
+		g.Log().Errorf(ctx, "Failed to query existing tag relations: %v", err)
 		return 0, 0, len(contactIds), err
 	}
 
@@ -184,7 +184,7 @@ func (c *ControllerV1) batchAddTagsToContacts(ctx context.Context, tx gdb.TX, co
 			if len(currentBatch) >= batchSize {
 				_, err = tx.Model("bm_contact_tags").InsertIgnore(currentBatch)
 				if err != nil {
-					g.Log().Error(ctx, "Failed to insert contact tags batch: %v", err)
+					g.Log().Errorf(ctx, "Failed to insert contact tags batch: %v", err)
 					errors += len(currentBatch)
 				} else {
 					processed += len(currentBatch)
@@ -198,7 +198,7 @@ func (c *ControllerV1) batchAddTagsToContacts(ctx context.Context, tx gdb.TX, co
 	if len(currentBatch) > 0 {
 		_, err = tx.Model("bm_contact_tags").InsertIgnore(currentBatch)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to insert final contact tags batch: %v", err)
+			g.Log().Errorf(ctx, "Failed to insert final contact tags batch: %v", err)
 			errors += len(currentBatch)
 		} else {
 			processed += len(currentBatch)
@@ -219,7 +219,7 @@ func (c *ControllerV1) batchRemoveTagsFromContacts(ctx context.Context, tx gdb.T
 		WhereIn("id", contactIds).
 		Scan(&existingContacts)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to query existing contacts: %v", err)
+		g.Log().Errorf(ctx, "Failed to query existing contacts: %v", err)
 		return 0, 0, len(contactIds), err
 	}
 
@@ -240,7 +240,7 @@ func (c *ControllerV1) batchRemoveTagsFromContacts(ctx context.Context, tx gdb.T
 		WhereIn("id", tagIds).
 		Scan(&existingTags)
 	if err != nil && err != sql.ErrNoRows {
-		g.Log().Error(ctx, "Failed to query existing tags: %v", err)
+		g.Log().Errorf(ctx, "Failed to query existing tags: %v", err)
 		return 0, 0, len(contactIds), err
 	}
 
@@ -267,7 +267,7 @@ func (c *ControllerV1) batchRemoveTagsFromContacts(ctx context.Context, tx gdb.T
 			Delete()
 
 		if err != nil {
-			g.Log().Error(ctx, "Failed to delete contact tags batch: %v", err)
+			g.Log().Errorf(ctx, "Failed to delete contact tags batch: %v", err)
 			errors += len(currentContactBatch) * len(validTagIds)
 			continue
 		}

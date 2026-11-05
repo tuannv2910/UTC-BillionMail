@@ -26,21 +26,10 @@ func (c *ControllerV1) PauseTask(ctx context.Context, req *v1.PauseTaskReq) (res
 		return
 	}
 
-	// check task status, only running tasks can be paused
-	if taskInfo.TaskProcess != 1 { // 1 represents running
+	// a running campaign or one that has not started yet (scheduled or stuck) can be paused
+	if taskInfo.TaskProcess == batch_mail.TaskProcessCompleted {
 		res.Code = 400
-
-		var statusText string
-		switch taskInfo.TaskProcess {
-		case 0:
-			statusText = "not started"
-		case 2:
-			statusText = "already completed"
-		default:
-			statusText = "in unknown state"
-		}
-
-		res.SetError(gerror.New(public.LangCtx(ctx, "Cannot pause task because it is {}", statusText)))
+		res.SetError(gerror.New(public.LangCtx(ctx, "The campaign has already completed and cannot be paused")))
 		return
 	}
 

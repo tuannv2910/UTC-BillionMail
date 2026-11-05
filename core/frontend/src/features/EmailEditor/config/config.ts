@@ -1,5 +1,9 @@
 import { BlockColumnsType, BlockCellType, BaseConfig, BlockType } from '../types/base'
 import { getRandom } from '../utils'
+import { i18n } from '@/i18n'
+
+// placeholder text of a newly dropped block, in the UI language
+const defaultText = (key: string) => i18n.global.t(`editor.defaults.${key}`)
 
 export const columnsData: BlockColumnsType = {
 	key: '',
@@ -106,7 +110,7 @@ export const buttonConfig: BaseConfig = {
 	attr: {
 		href: '#',
 		target: '_blank',
-		content: 'Button Text',
+		content: defaultText('buttonText'),
 	},
 	style: {
 		display: 'inline-block',
@@ -259,7 +263,7 @@ export const headerConfig: BaseConfig = {
 		updatedAt: '',
 	},
 	attr: {
-		content: 'Header',
+		content: defaultText('header'),
 	},
 	style: {
 		display: 'inline-block',
@@ -292,7 +296,7 @@ export const textConfig: BaseConfig = {
 		updatedAt: '',
 	},
 	attr: {
-		content: 'Text',
+		content: defaultText('text'),
 	},
 	style: {
 		display: 'inline-block',
@@ -416,7 +420,7 @@ export const copyrightVNode = h(
 		},
 	},
 	[
-		h('span', 'Powered by '),
+		h('span', defaultText('poweredBy') + ' '),
 		h(
 			'a',
 			{

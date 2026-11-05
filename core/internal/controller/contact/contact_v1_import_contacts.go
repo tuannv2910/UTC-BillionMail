@@ -51,7 +51,7 @@ func isCSVFormat(firstLine string) bool {
 
 // parseJSONAttributes Parse JSON attribute string
 func parseJSONAttributes(ctx context.Context, attribsStr string) (map[string]string, error) {
-	g.Log().Debug(ctx, "Parsing JSON attributes: %s", attribsStr)
+	g.Log().Debugf(ctx, "Parsing JSON attributes: %s", attribsStr)
 
 	// Handle double quote escaping
 	attribsStr = strings.ReplaceAll(attribsStr, "\"\"", "\"")
@@ -64,7 +64,7 @@ func parseJSONAttributes(ctx context.Context, attribsStr string) (map[string]str
 
 	var attribs map[string]interface{}
 	if err := json.Unmarshal([]byte(attribsStr), &attribs); err != nil {
-		g.Log().Error(ctx, "Failed to unmarshal JSON attributes: %v", err)
+		g.Log().Errorf(ctx, "Failed to unmarshal JSON attributes: %v", err)
 		return nil, err
 	}
 
@@ -74,7 +74,7 @@ func parseJSONAttributes(ctx context.Context, attribsStr string) (map[string]str
 		switch val := v.(type) {
 		case string:
 			stringAttribs[k] = val
-			g.Log().Debug(ctx, "Processed attribute %s: %s", k, val)
+			g.Log().Debugf(ctx, "Processed attribute %s: %s", k, val)
 		case float64:
 			if float64(int64(val)) == val {
 				stringAttribs[k] = fmt.Sprintf("%d", int64(val))
@@ -90,7 +90,7 @@ func parseJSONAttributes(ctx context.Context, attribsStr string) (map[string]str
 		}
 	}
 
-	g.Log().Debug(ctx, "Final parsed attributes: %v", stringAttribs)
+	g.Log().Debugf(ctx, "Final parsed attributes: %v", stringAttribs)
 	return stringAttribs, nil
 }
 
@@ -136,11 +136,7 @@ func parseCSVContent(ctx context.Context, content string) ([]*entity.Contact, er
 			continue
 		}
 
-		// Validate email format
-		if err := gvalid.New().Rules("email").Data(email).Run(ctx); err != nil {
-			g.Log().Debugf(ctx, "Invalid email format in CSV, skipping: %s", email)
-			continue
-		}
+		// email format is checked by filterValidEmails, so the caller can report how many rows were invalid
 
 		contact_s := &entity.Contact{
 			Email:   email,
@@ -177,6 +173,21 @@ func parseCSVContent(ctx context.Context, content string) ([]*entity.Contact, er
 	return contacts, nil
 }
 
+// filterValidEmails drops contacts whose email is malformed and returns how many were dropped.
+func filterValidEmails(ctx context.Context, contacts []*entity.Contact) ([]*entity.Contact, int) {
+	valid := make([]*entity.Contact, 0, len(contacts))
+	invalid := 0
+	for _, c := range contacts {
+		if err := gvalid.New().Rules("email").Data(c.Email).Run(ctx); err != nil {
+			g.Log().Debugf(ctx, "Invalid email format, skipping: %s", c.Email)
+			invalid++
+			continue
+		}
+		valid = append(valid, c)
+	}
+	return valid, invalid
+}
+
 // parseEmailContent parse email content with attributes
 func parseEmailContent(ctx context.Context, content string, importType int) []*entity.Contact {
 	// Excel adds a UTF-8 BOM, which made the "email" header unrecognisable
@@ -195,7 +206,7 @@ func parseEmailContent(ctx context.Context, content string, importType int) []*e
 	if isCSVFormat(lines[0]) && importType == ImportTypeFile {
 		contacts, err := parseCSVContent(ctx, content)
 		if err != nil {
-			g.Log().Error(ctx, "Failed to parse CSV content: %v", err)
+			g.Log().Errorf(ctx, "Failed to parse CSV content: %v", err)
 			return nil
 		}
 		return contacts
@@ -276,13 +287,14 @@ func (c *ControllerV1) ImportContacts(ctx context.Context, req *v1.ImportContact
 		return res, nil
 	}
 
+	contactList, invalidCount := filterValidEmails(ctx, contactList)
 	if len(contactList) == 0 {
 		res.Code = 400
 		res.SetError(gerror.New(public.LangCtx(ctx, "No valid contacts found")))
 		return res, nil
 	}
 
-	g.Log().Debug(ctx, "Found %d valid contacts to import", len(contactList))
+	g.Log().Debugf(ctx, "Found %d valid contacts to import", len(contactList))
 
 	// Import contacts to each group
 	successCount := 0
@@ -291,11 +303,6 @@ func (c *ControllerV1) ImportContacts(ctx context.Context, req *v1.ImportContact
 		for _, c := range contactList {
 			contactInfo := *c
 			contactInfo.GroupId = groupId
-
-			if err := gvalid.New().Rules("email").Data(contactInfo.Email).Run(ctx); err != nil {
-				g.Log().Debugf(ctx, "Invalid email format in CSV, skipping: %s", contactInfo.Email)
-				continue
-			}
 
 			// Fix: If "active" is not explicitly specified, then use "DefaultActive" as specified in the request.
 			if c.Active == 1 {
@@ -306,7 +313,7 @@ func (c *ControllerV1) ImportContacts(ctx context.Context, req *v1.ImportContact
 			groupContacts = append(groupContacts, &contactInfo)
 
 			// Print the attributes of each contact for debugging
-			g.Log().Debug(ctx, "Contact to import - Email: %s, Active: %d, Attributes: %v",
+			g.Log().Debugf(ctx, "Contact to import - Email: %s, Active: %d, Attributes: %v",
 				contactInfo.Email,
 				contactInfo.Active,
 				contactInfo.Attribs)
@@ -336,7 +343,16 @@ func (c *ControllerV1) ImportContacts(ctx context.Context, req *v1.ImportContact
 	})
 
 	res.Data.ImportedCount = successCount
-	res.SetSuccess(public.LangCtx(ctx, "Successfully imported {} contacts", successCount))
+	// rows that were valid but not inserted already exist in the group (unless overwrite is on)
+	existing := len(contactList)*len(req.GroupIds) - successCount
+	if existing < 0 {
+		existing = 0
+	}
+	if existing == 0 && invalidCount == 0 {
+		res.SetSuccess(public.LangCtx(ctx, "Successfully imported {} contacts", successCount))
+	} else {
+		res.SetSuccess(public.LangCtx(ctx, "Imported {} contacts, skipped {} already in the group and {} with an invalid email", successCount, existing, invalidCount))
+	}
 	return res, nil
 }
 

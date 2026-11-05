@@ -10,20 +10,23 @@ import "strings"
 //   - /pmta/                  open/click tracking links in sent emails (#338, #361)
 //   - /landing/video          public video landing page linked from emails
 //   - /inbox-placement/oauth/callback  Google OAuth redirect
+//   - /portal, /api/portal/   mailbox self-service (own login, see mailbox_portal)
 var safePathPublicPrefixes = []string{
 	"/roundcube/",
 	"/.well-known/acme-challenge/",
 	"/pmta/",
+	"/api/portal/",
 }
 
 var safePathPublicExact = map[string]struct{}{
 	"/roundcube":                      {},
 	"/landing/video":                  {},
 	"/inbox-placement/oauth/callback": {},
+	"/portal":                         {},
 }
 
 // isSafePathPublicRoute reports whether path bypasses the SafePath check.
-// Admin routes (including /api/*) are never matched here.
+// Admin routes are never matched here; /api/portal/ uses its own mailbox token.
 func isSafePathPublicRoute(path string) bool {
 	if _, ok := safePathPublicExact[path]; ok {
 		return true

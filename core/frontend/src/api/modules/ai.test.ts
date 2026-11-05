@@ -15,9 +15,9 @@ describe('ai API', () => {
 		vi.clearAllMocks()
 	})
 
-	it('getAiModels calls POST /askai/supplier/models', () => {
+	it('getAiModels asks POST /askai/supplier/models for chat models only', () => {
 		getAiModels()
-		expect(mockPost).toHaveBeenCalledWith('/askai/supplier/models')
+		expect(mockPost).toHaveBeenCalledWith('/askai/supplier/models', { chat_only: true })
 	})
 
 	it('aiReviewContent calls POST /email_template/ai_review', () => {

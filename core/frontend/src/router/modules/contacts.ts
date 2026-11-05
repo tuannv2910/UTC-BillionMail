@@ -34,7 +34,7 @@ const route: RouteRecordRaw = {
 				{
 					path: 'suspend',
 					name: 'ContactsSuspend',
-					meta: { title: 'Suspend List', titleKey: '' },
+					meta: { title: 'Suspend List', titleKey: 'layout.menu.suspendList' },
 					component: () => import('@/views/contacts/suspend/index.vue'),
 				},
 				{
@@ -46,7 +46,7 @@ const route: RouteRecordRaw = {
 				{
 					path: 'tags',
 					name: 'ContactsTags',
-					meta: { title: 'Tags', titleKey: '' },
+					meta: { title: 'Tags', titleKey: 'layout.menu.tags' },
 					component: () => import('@/views/contacts/tags/index.vue'),
 				},
 			],

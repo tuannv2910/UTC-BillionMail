@@ -1,4 +1,285 @@
 {
+	"sendLimits": {
+		"deleteContent": "Remove the sending limit of {domain}?",
+		"deleteTitle": "Remove limit",
+		"unlimited": "Unlimited",
+		"dayUsage": "Today (UTC)",
+		"hourUsage": "This hour",
+		"zero": "0 means unlimited. Windows reset on the hour and at midnight UTC.",
+		"daily": "Per day",
+		"hourly": "Per hour",
+		"domain": "Sending domain",
+		"intro": "Cap how many emails BillionMail sends per sending domain each hour and day (campaigns, send API and automation). Campaigns wait for the next window, API and automation mails stay queued.",
+		"edit": "Edit limit",
+		"add": "Add limit"
+	},
+	"apiKeys": {
+		"deleteContent": "Revoke \"{name}\"? Systems using it will stop working immediately.",
+		"deleteTitle": "Revoke API key",
+		"copyOnce": "Copy this key now. For security it is stored hashed and will not be shown again.",
+		"active": "Enabled",
+		"lastUsed": "Last used",
+		"never": "Never",
+		"expires": "Expires",
+		"rateLimit": "Requests / minute",
+		"owner": "Account",
+		"name": "Name",
+		"docs": "API reference:",
+		"intro": "API keys let other systems use the BillionMail API (contacts, groups, templates, campaigns, mailboxes, domains...). A key has the permissions of the account that created it and cannot manage users or other keys.",
+		"saving": "Saving...",
+		"add": "Create API key"
+	},
+	"automation": {
+		"events": {
+			"webhook_test": "Test",
+			"contact_unsubscribed": "Unsubscribed",
+			"email_received": "Mail received",
+			"email_complained": "Spam complaint",
+			"email_clicked": "Clicked",
+			"email_opened": "Opened",
+			"email_deferred": "Deferred",
+			"email_bounced": "Bounced",
+			"email_delivered": "Delivered"
+		},
+		"delivery": {
+			"failed": "Failed",
+			"sent": "Delivered",
+			"pending": "Pending"
+		},
+		"webhook": {
+			"deleteContent": "Delete \"{name}\" and its delivery history?",
+			"deleteTitle": "Delete webhook",
+			"retry": "Retry",
+			"payload": "Payload / error",
+			"attempts": "Attempts",
+			"event": "Event",
+			"deliveries": "Deliveries of \"{name}\"",
+			"testing": "Sending test event...",
+			"copySecret": "Copy secret",
+			"history": "History",
+			"lastResult": "Last delivery",
+			"off": "Off",
+			"on": "On",
+			"active": "Enabled",
+			"signHelp": "Verify requests with X-BillionMail-Signature = \"sha256=\" + HMAC-SHA256(secret, X-BillionMail-Timestamp + \".\" + body).",
+			"secretKeep": "Leave empty to keep the current secret",
+			"secretAuto": "Leave empty to generate one",
+			"secret": "Signing secret",
+			"allEvents": "All events",
+			"eventsHelp": "Leave everything unchecked to receive all events.",
+			"events": "Events",
+			"url": "URL",
+			"name": "Name",
+			"intro": "Send mail events (delivered, bounced, opened, clicked, unsubscribed, received) to your own system, n8n or a CRM as signed JSON POST requests. Failed calls are retried for about 8 hours.",
+			"edit": "Edit webhook",
+			"add": "Add webhook"
+		},
+		"runStatus": {
+			"failed": "Failed",
+			"stopped": "Left",
+			"done": "Completed",
+			"waiting": "In progress"
+		},
+		"runs": {
+			"time": "Time",
+			"error": "Last error",
+			"next": "Next step at",
+			"sent": "Sent",
+			"progress": "Step",
+			"status": "Status",
+			"contact": "Contact",
+			"all": "All statuses",
+			"search": "Search email",
+			"title": "Contacts in \"{name}\""
+		},
+		"unit": {
+			"days": "days",
+			"hours": "hours",
+			"minutes": "minutes"
+		},
+		"condition": {
+			"not_clicked": "No link in the previous email was clicked",
+			"clicked": "A link in the previous email was clicked",
+			"not_opened": "The previous email was not opened",
+			"opened": "The previous email was opened",
+			"none": "Always send"
+		},
+		"step": {
+			"condition": "Send only if",
+			"fullName": "Sender name",
+			"sender": "Sender",
+			"subject": "Subject",
+			"template": "Template",
+			"send": "Send email",
+			"wait": "Wait"
+		},
+		"trigger": {
+			"clicked": "A contact clicks a campaign link",
+			"opened": "A contact opens a campaign",
+			"tag_added": "A tag is added to a contact",
+			"contact_added": "A contact joins a group"
+		},
+		"flow": {
+			"deleteContent": "Delete \"{name}\"? Contacts waiting in this flow will not receive further emails.",
+			"deleteTitle": "Delete flow",
+			"enrolled": "{count} contacts added",
+			"enrollContent": "Add every current contact of the trigger group or tag to \"{name}\"? Contacts already in the flow are skipped.",
+			"enrollTitle": "Add existing contacts",
+			"enroll": "Add existing",
+			"contacts": "Contacts",
+			"emailsSent": "Emails sent",
+			"stoppedFailed": "Left / failed",
+			"stepCount": "{count} steps",
+			"active": "Active",
+			"intro": "Send emails automatically: welcome series for new subscribers, follow-ups after a tag is added, or a second email to people who opened or clicked a campaign.",
+			"help": "Each contact enters a flow once. Contacts who unsubscribe or bounce leave the flow automatically. New flows are paused until you switch them on.",
+			"steps": "Steps",
+			"campaign": "Campaign",
+			"tag": "Tag",
+			"group": "Contact group",
+			"trigger": "Starts when",
+			"name": "Name",
+			"edit": "Edit flow",
+			"add": "Create flow"
+		},
+		"api": {
+			"saving": "Saving..."
+		},
+		"tabs": {
+			"webhooks": "Webhooks",
+			"flows": "Flows"
+		}
+	},
+	"portal": {
+		"forward": {
+			"help": "A copy of every message is kept in this mailbox. Up to 10 addresses.",
+			"to": "Forward to",
+			"enable": "Forward incoming mail",
+			"tab": "Forwarding"
+		},
+		"autoReply": {
+			"help": "Each sender gets at most one reply per interval. Messages marked as spam are never answered.",
+			"days": "Reply once every (days)",
+			"end": "End date",
+			"start": "Start date",
+			"body": "Message",
+			"subjectHint": "Leave empty to use \"Auto: <original subject>\"",
+			"subject": "Subject",
+			"enable": "Send automatic replies",
+			"tab": "Automatic reply"
+		},
+		"sessionExpired": "Your session has expired, please sign in again",
+		"passwordRule": "At least 8 characters, including upper case, lower case and a digit.",
+		"passwordChanged": "Password changed",
+		"saved": "Saved",
+		"storage": "Storage used",
+		"openWebmail": "Open webmail",
+		"signOut": "Sign out",
+		"signIn": "Sign in",
+		"password": "Password",
+		"email": "Email address",
+		"subtitle": "Sign in with your email address and mailbox password",
+		"title": "Mailbox self-service"
+	},
+	"reports": {
+		"columns": {
+			"details": "Server response",
+			"clicks": "Clicks",
+			"opens": "Opens",
+			"status": "Status",
+			"noCampaign": "API / other",
+			"campaign": "Campaign",
+			"recipient": "Recipient",
+			"time": "Time"
+		},
+		"status": {
+			"complained": "Spam complaint",
+			"clicked": "Clicked",
+			"not_opened": "Not opened",
+			"opened": "Opened",
+			"deferred": "Deferred",
+			"bounced": "Bounced",
+			"sent": "Delivered"
+		},
+		"summary": {
+			"total": "Total sent"
+		},
+		"filter": {
+			"recipient": "Recipient email",
+			"allCampaigns": "All campaigns"
+		},
+		"exporting": "Exporting, please wait..."
+	},
+	"users": {
+		"password": {
+			"signInAgain": "Password changed. Please sign in again with the new password.",
+			"mismatch": "Passwords do not match",
+			"confirm": "Confirm new password",
+			"currentRequired": "Enter your current password",
+			"current": "Current password",
+			"change": "Change password"
+		},
+		"modules": {
+			"users": "Users",
+			"settings": "Settings",
+			"logs": "Logs",
+			"automation": "Automation",
+			"reports": "Reports",
+			"smtp": "SMTP relay",
+			"mailboxes": "Mailboxes",
+			"domains": "Domains",
+			"contacts": "Contacts",
+			"marketing": "Email marketing, templates, Send API",
+			"overview": "Overview",
+			"all": "All pages"
+		},
+		"role": {
+			"deleteContent": "Delete role \"{name}\"? Roles still assigned to users cannot be deleted.",
+			"deleteTitle": "Delete role",
+			"help": "The admin role has full access and is the only one that can manage users. Other roles only see the pages selected below; \"View only\" roles cannot create, change or delete anything.",
+			"builtin": "Built-in",
+			"users": "Users",
+			"readWrite": "View and edit",
+			"readOnly": "View only",
+			"access": "Access",
+			"modulesRequired": "Select at least one page",
+			"modules": "Allowed pages",
+			"description": "Description",
+			"nameHint": "2-32 characters: letters, digits, dash or underscore",
+			"name": "Role",
+			"edit": "Edit role",
+			"add": "Add role"
+		},
+		"user": {
+			"deleteContent": "Delete user \"{name}\"? This cannot be undone.",
+			"deleteTitle": "Delete user",
+			"resetPasswordFor": "Reset password for {name}",
+			"resetPassword": "Reset password",
+			"lastLogin": "Last login",
+			"disabled": "Disabled",
+			"active": "Active",
+			"status": "Status",
+			"roleRequired": "Select at least one role",
+			"roles": "Roles",
+			"passwordHint": "At least 8 characters",
+			"newPassword": "New password",
+			"password": "Password",
+			"emailInvalid": "Invalid email address",
+			"email": "Email",
+			"usernameHint": "3-32 characters: letters, digits, dot, dash or underscore",
+			"username": "Username",
+			"searchPlaceholder": "Search username or email",
+			"edit": "Edit user",
+			"add": "Add user"
+		},
+		"api": {
+			"saving": "Saving, please wait..."
+		},
+		"tabs": {
+			"roles": "Roles",
+			"users": "Users"
+		}
+	},
 	"common": {
 		"all": {
 			"text": "All",
@@ -58,6 +339,7 @@
 	},
 	"components": {
 		"tableHelp": {
+			"noData": "No data",
 			"text1": "Submit {issues} for questions or suggestions, and light up a {star} on Github to support the project.",
 			"text2": "We highly value your active participation. Thank you."
 		},
@@ -90,6 +372,15 @@
 			"invalidUrl": "Invalid URL"
 		},
 		"menu": {
+			"sendQueue": "Send Queue",
+			"aiModel": "AI Model",
+			"tags": "Tags",
+			"suspendList": "Suspend List",
+			"sendLimits": "Send Limits",
+			"apiKeys": "API Keys",
+			"automation": "Automation",
+			"reports": "Reports",
+			"users": "Users",
 			"blacklist": "Blacklist",
 			"overview": "Overview",
 			"market": "Email Marketing",
@@ -256,6 +547,11 @@
 	},
 	"market": {
 		"task": {
+			"failure": {
+				"detailsTitle": "Failure details [{domain}]",
+				"details": "Details",
+				"title": "Failed deliveries [{subject}]"
+			},
 			"title": "Task",
 			"actions": {
 				"add": "Add Task",
@@ -280,6 +576,9 @@
 				"errorMsg": "Error Message"
 			},
 			"status": {
+				"doneCollecting": "Done, collecting results",
+				"templateMissing": "Template deleted",
+				"paused": "Paused",
 				"pending": "Pending",
 				"processing": "Processing",
 				"done": "Done",
@@ -655,6 +954,7 @@
 			"useAiTools": "Use AI tools to help you automatically generate email content and improve your work efficiency.",
 			"create": "Create",
 			"notices": {
+				"aiInitFailed": "Failed to initialize AI configuration, please try again later.",
 				"domainListEmpty": "Please create the first domain for BillionMail to send emails",
 				"aiConfigurationInvalid": "AI large model is not currently configured, you cannot use AI model to create email templates",
 				"invalidBrandDomain": "Please create brand information for the domain first"
@@ -1465,6 +1765,7 @@
 		}
 	},
 	"mailbox": {
+		"portalLink": "Mailbox owners can manage their password, automatic reply and forwarding at",
 		"title": "Mailbox Management",
 		"actions": {
 			"add": "Add Mailbox",
@@ -1995,6 +2296,13 @@
 		}
 	},
 	"editor": {
+		"defaults": {
+			"poweredBy": "Powered by",
+			"unsubscribe": "Unsubscribe",
+			"text": "Text",
+			"header": "Header",
+			"buttonText": "Button Text"
+		},
 		"action": "Action",
 		"buttonOptions": "Button Options",
 		"container": "Container",
@@ -2124,6 +2432,8 @@
 			"unconfirmed": "Unconfirmed"
 		},
 		"template": {
+			"editTitle": "Edit template",
+			"addTitle": "New template",
 			"name": "Name",
 			"type": "Type",
 			"drag": "Drag"

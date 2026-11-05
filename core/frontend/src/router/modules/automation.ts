@@ -8,8 +8,8 @@ const route: RouteRecordRaw = {
 		sort: 3,
 		key: 'automation',
 		title: 'Automation',
+		titleKey: 'layout.menu.automation',
 		icon: 'i-mdi-refresh-auto',
-		hidden: true,
 	},
 	children: [
 		{
