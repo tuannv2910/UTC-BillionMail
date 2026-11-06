@@ -8,6 +8,9 @@
 #   sudo bash deploy.sh --no-cache            # rebuild without the docker layer cache
 #   sudo bash deploy.sh --skip-backup         # skip the PostgreSQL dump
 #   sudo bash deploy.sh --rollback            # go back to the image used before the last deploy
+#   sudo bash deploy.sh --image user/billionmail-core:abc123
+#                                             # skip the build, use an image built elsewhere
+#                                             # (pulled from a registry, or already loaded by ship.sh)
 #
 # Run it from the BillionMail directory (the one with docker-compose.yml and .env).
 set -euo pipefail
@@ -20,6 +23,7 @@ DO_BACKUP=1
 NO_CACHE=""
 NEW_TZ=""
 ROLLBACK=0
+PREBUILT_IMAGE=""
 IMAGE_REPO=billionmail-core-local
 KEEP_IMAGES=3
 KEEP_BACKUPS=5
@@ -40,7 +44,8 @@ while [ $# -gt 0 ]; do
         --no-cache) NO_CACHE="--no-cache"; shift ;;
         --tz) NEW_TZ="${2:?--tz needs a value, e.g. Asia/Ho_Chi_Minh}"; shift 2 ;;
         --rollback) ROLLBACK=1; shift ;;
-        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --image) PREBUILT_IMAGE="${2:?--image needs a value}"; shift 2 ;;
+        -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Unknown option: $1 (see --help)" ;;
     esac
 done
@@ -104,7 +109,7 @@ fi
 # ---------- low memory guard (the frontend build needs ~2GB) ----------
 MEM_MB="$(free -m | awk '/^Mem:/{print $2}')"
 SWAP_MB="$(free -m | awk '/^Swap:/{print $2}')"
-if [ "$((MEM_MB + SWAP_MB))" -lt 3000 ]; then
+if [ -z "$PREBUILT_IMAGE" ] && [ "$((MEM_MB + SWAP_MB))" -lt 3000 ]; then
     warn "RAM + swap = $((MEM_MB + SWAP_MB))MB, the build may be killed (OOM). Creating a 2GB swap file /swapfile-build"
     if [ ! -f /swapfile-build ]; then
         fallocate -l 2G /swapfile-build || dd if=/dev/zero of=/swapfile-build bs=1M count=2048
@@ -126,10 +131,15 @@ if [ "$DO_PULL" = "1" ]; then
         warn "Saved them with: git stash (${STASH_NAME}). Restore with: git stash pop"
     fi
     info "Pulling origin/${BRANCH}"
-    git fetch origin "$BRANCH"
-    git checkout "$BRANCH"
-    git merge --ff-only "origin/${BRANCH}" || die "Cannot fast-forward ${BRANCH}. The VPS branch has commits that are not on origin, fix it by hand"
-    ok "Code at $(git log -1 --format='%h %s')"
+    if git fetch origin "$BRANCH"; then
+        git checkout "$BRANCH"
+        git merge --ff-only "origin/${BRANCH}" || die "Cannot fast-forward ${BRANCH}. The VPS branch has commits that are not on origin, fix it by hand"
+        ok "Code at $(git log -1 --format='%h %s')"
+    elif [ -n "$PREBUILT_IMAGE" ]; then
+        warn "git fetch failed, continuing with the code already on disk (the image is prebuilt)"
+    else
+        die "git fetch failed (no access to GitHub from the VPS?). Fix it, or build elsewhere with ship.sh"
+    fi
 fi
 
 REV="$(git rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)"
@@ -150,10 +160,20 @@ if [ "$DO_BACKUP" = "1" ]; then
     fi
 fi
 
-# ---------- build ----------
-info "Building image ${NEW_IMAGE} (frontend + backend, takes a few minutes)"
-DOCKER_BUILDKIT=1 docker build $NO_CACHE -f Dockerfiles/core/Dockerfile -t "$NEW_IMAGE" -t "${IMAGE_REPO}:latest" .
-ok "Built ${NEW_IMAGE}"
+# ---------- build (or take a prebuilt image) ----------
+if [ -n "$PREBUILT_IMAGE" ]; then
+    NEW_IMAGE="$PREBUILT_IMAGE"
+    if docker image inspect "$NEW_IMAGE" >/dev/null 2>&1; then
+        ok "Using local image ${NEW_IMAGE}"
+    else
+        info "Pulling ${NEW_IMAGE}"
+        docker pull "$NEW_IMAGE" || die "Cannot pull ${NEW_IMAGE} (private registry? run: docker login)"
+    fi
+else
+    info "Building image ${NEW_IMAGE} (frontend + backend, takes a few minutes)"
+    DOCKER_BUILDKIT=1 docker build $NO_CACHE -f Dockerfiles/core/Dockerfile -t "$NEW_IMAGE" -t "${IMAGE_REPO}:latest" .
+    ok "Built ${NEW_IMAGE}"
+fi
 
 # ---------- switch image / timezone ----------
 if [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$NEW_IMAGE" ]; then
