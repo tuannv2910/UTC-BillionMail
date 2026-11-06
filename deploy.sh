@@ -128,7 +128,7 @@ if [ "$DO_PULL" = "1" ]; then
         git status --short --untracked-files=no
         STASH_NAME="deploy-$(date +%Y%m%d-%H%M%S)"
         git stash push -m "$STASH_NAME" >/dev/null
-        warn "Saved them with: git stash (${STASH_NAME}). Restore with: git stash pop"
+        STASHED=1
     fi
     info "Pulling origin/${BRANCH}"
     if git fetch origin "$BRANCH"; then
@@ -139,6 +139,14 @@ if [ "$DO_PULL" = "1" ]; then
         warn "git fetch failed, continuing with the code already on disk (the image is prebuilt)"
     else
         die "git fetch failed (no access to GitHub from the VPS?). Fix it, or build elsewhere with ship.sh"
+    fi
+    # Put the server's own config edits (postfix/dovecot conf written by install.sh) back on top
+    if [ "${STASHED:-0}" = "1" ]; then
+        if git stash pop >/dev/null; then
+            ok "Kept the local changes on the VPS"
+        else
+            die "Local changes conflict with the new code. They are still saved in git stash (${STASH_NAME}); resolve with: git stash pop"
+        fi
     fi
 fi
 
