@@ -1,6 +1,7 @@
 package askai
 
 import (
+	"billionmail-core/internal/service/llm"
 	"billionmail-core/internal/service/public"
 	"context"
 	"encoding/json"
@@ -79,6 +80,8 @@ type ToolParameter struct {
 	Type       string                 `json:"type"`       // Type of the parameters (e.g., "object")
 	Properties map[string]interface{} `json:"properties"` // Properties of the parameters
 	Required   []string               `json:"required"`   // Required parameters
+	// Strict function schemas must declare additionalProperties: false, otherwise OpenAI rejects the request.
+	AdditionalProperties bool `json:"additionalProperties"`
 }
 
 type WebSearchParams struct {
@@ -750,6 +753,9 @@ func (o *OpenAI) Chat(content string, isText bool) error {
 		Temperature:         0.6,             // Set temperature for the chat completion
 		Stream:              true,
 		Tools:               tools, // Add the registered tools to the request
+	}
+	if llm.FixedTemperatureModel(o.ModelId) {
+		req.Temperature = 0 // omitted from the request; these models only accept the default
 	}
 	o.MessageId = GetUUID()
 

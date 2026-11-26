@@ -361,3 +361,30 @@ func TestWithRetry_HonorsContextCancel(t *testing.T) {
 	assert.True(t, errors.Is(err, context.Canceled))
 	assert.EqualValues(t, 1, stub.calls.Load())
 }
+
+func TestFixedTemperatureModel(t *testing.T) {
+	for model, want := range map[string]bool{
+		"gpt-5": true, "gpt-5-mini": true, "gpt-5.1": true, "GPT-5-nano": true,
+		"o1": true, "o3-mini": true, "o4-mini": true, "openai/gpt-5": true,
+		"gpt-5-chat-latest": false, "gpt-4o": false, "gpt-4.1-mini": false,
+		"deepseek-chat": false, "claude-sonnet-4-5": false, "gemini-2.5-flash": false,
+	} {
+		assert.Equal(t, want, FixedTemperatureModel(model), model)
+	}
+}
+
+func TestOpenAI_Generate_OmitsTemperatureForFixedModels(t *testing.T) {
+	for model, wantSent := range map[string]bool{"gpt-5-mini": false, "gpt-4o-mini": true} {
+		srv, got := fakeServer(t, http.StatusOK, `{"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}`)
+		p, err := New(Config{Provider: ProviderOpenAI, APIKey: "k", BaseURL: srv.URL, Model: model})
+		require.NoError(t, err)
+
+		req := NewPrompt("sys", "hi")
+		req.Temperature = Float64(0.7)
+		_, err = p.Generate(context.Background(), req)
+		require.NoError(t, err)
+
+		_, sent := got.Body["temperature"]
+		assert.Equal(t, wantSent, sent, model)
+	}
+}

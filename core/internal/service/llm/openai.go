@@ -3,6 +3,8 @@ package llm
 import (
 	"context"
 	"encoding/json"
+	"regexp"
+	"strings"
 )
 
 const openAIDefaultBaseURL = "https://api.openai.com/v1"
@@ -37,6 +39,19 @@ func newOpenAIProvider(name string, cfg Config, defaultBaseURL string, legacyMax
 }
 
 func (p *openAIProvider) Name() string { return p.name }
+
+// fixedTemperatureModel matches OpenAI reasoning models (o1/o3/o4 and the gpt-5 family).
+var fixedTemperatureModel = regexp.MustCompile(`^(o[1-9]|gpt-5)`)
+
+// FixedTemperatureModel reports whether the model only accepts the default temperature, so
+// callers must not send one. The gpt-5 "-chat" variants are plain chat models and still accept it.
+func FixedTemperatureModel(model string) bool {
+	if i := strings.LastIndex(model, "/"); i >= 0 {
+		model = model[i+1:] // proxies such as OpenRouter prefix the vendor: "openai/gpt-5"
+	}
+	model = strings.ToLower(model)
+	return fixedTemperatureModel.MatchString(model) && !strings.Contains(model, "-chat")
+}
 
 type openAIMessage struct {
 	Role    string `json:"role"`
@@ -76,6 +91,9 @@ func (p *openAIProvider) Generate(ctx context.Context, req *GenerateRequest) (*G
 		Model:       model,
 		Messages:    make([]openAIMessage, 0, len(req.Messages)+1),
 		Temperature: req.Temperature,
+	}
+	if FixedTemperatureModel(model) {
+		body.Temperature = nil
 	}
 	if p.legacyMaxTokens {
 		body.MaxTokens = maxTokens
